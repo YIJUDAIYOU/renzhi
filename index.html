@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="CogniMeter 认知能力综合测评 —— 基于 CHC 认知能力理论框架的非临床自我评估工具">
+<title>CogniMeter · 认知能力综合测评系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9.5v13L16 30 3 22.5v-13z' fill='none' stroke='%23818cf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   CogniMeter · 视觉系统
+   风格：现代科学实验室 + 高端心理测评中心（深色 / 蓝紫 / 银灰）
+   ============================================================ */
+:root{
+  --bg0:#05070f; --bg1:#0a0f1e; --bg2:#0e1428;
+  --panel:rgba(17,24,46,.72); --panel2:rgba(23,32,60,.55);
+  --line:#22304f; --line2:#31426e;
+  --tx:#e8ecf7; --tx2:#9aa7c7; --tx3:#76839f;
+  --ind:#6d7ff8; --vio:#a78bfa; --cyn:#38bdf8;
+  --ok:#34d399; --warn:#fbbf24; --err:#f87171;
+  --grad:linear-gradient(135deg,#6d7ff8 0%,#a78bfa 100%);
+  --grad-soft:linear-gradient(135deg,rgba(109,127,248,.16),rgba(167,139,250,.10));
+  --shadow:0 18px 50px rgba(2,6,23,.55);
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); background:var(--bg0); color:var(--tx);
+  min-height:100vh; line-height:1.65; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(109,127,248,.4)}
+button{font-family:inherit}
+
+/* ---------- 背景装饰 ---------- */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(109,127,248,.14),transparent 60%),
+    radial-gradient(900px 550px at -10% 30%,rgba(56,189,248,.09),transparent 60%),
+    radial-gradient(800px 700px at 60% 110%,rgba(167,139,250,.10),transparent 60%),
+    linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 55%,var(--bg0) 100%);
+}
+.bgfx .gridfx{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 30%,transparent 75%);
+          mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 30%,transparent 75%);
+}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.orb.o1{width:420px;height:420px;left:-140px;top:-120px;background:rgba(109,127,248,.22)}
+.orb.o2{width:380px;height:380px;right:-120px;top:22%;background:rgba(56,189,248,.14)}
+.orb.o3{width:460px;height:460px;left:30%;bottom:-220px;background:rgba(167,139,250,.16)}
+
+/* ---------- 布局 ---------- */
+.shell{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:28px 22px 80px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .45s cubic-bezier(.22,.8,.35,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- 品牌 ---------- */
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+.brand-mark{width:44px;height:44px;flex:0 0 44px}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.24em;
+  background:linear-gradient(90deg,#c7d2fe,#a78bfa 60%,#38bdf8);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-sub{font-size:12px;color:var(--tx3);letter-spacing:.14em;margin-top:1px}
+
+/* ---------- 首页 ---------- */
+.hero{text-align:center;padding:26px 0 8px}
+.hero h1{font-size:clamp(26px,4.6vw,42px);font-weight:800;letter-spacing:.04em;line-height:1.3}
+.hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--tx2);font-size:15px;margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto}
+.meta-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--tx2);font-size:12.5px;letter-spacing:.03em}
+.chip b{color:var(--tx);font-weight:600}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--cyn);box-shadow:0 0 8px var(--cyn)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:24px 26px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card + .card{margin-top:18px}
+.card h3{font-size:16px;font-weight:700;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.card h3 .tick{width:4px;height:16px;border-radius:2px;background:var(--grad);flex:0 0 4px}
+.card p{color:var(--tx2);font-size:14px}
+.card p + p{margin-top:8px}
+.muted{color:var(--tx3);font-size:12.5px}
+.small{font-size:12.5px}
+
+.grid-modules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+.mod-card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:18px;transition:transform .25s,border-color .25s;position:relative;overflow:hidden}
+.mod-card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.mod-card::after{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:var(--grad);opacity:.55}
+.mod-ic{width:38px;height:38px;margin-bottom:10px}
+.mod-name{font-size:14.5px;font-weight:700}
+.mod-meta{font-size:11.5px;color:var(--cyn);margin:3px 0 7px;letter-spacing:.05em}
+.mod-desc{font-size:12.5px;color:var(--tx2);line-height:1.6}
+
+.rules{list-style:none;counter-reset:rl}
+.rules li{counter-increment:rl;position:relative;padding:7px 0 7px 40px;color:var(--tx2);font-size:13.5px;border-bottom:1px dashed rgba(148,163,184,.10)}
+.rules li:last-child{border-bottom:none}
+.rules li::before{content:counter(rl,decimal-leading-zero);position:absolute;left:0;top:8px;
+  font-family:var(--mono);font-size:12px;color:var(--ind);border:1px solid var(--line2);
+  border-radius:6px;width:28px;height:22px;display:flex;align-items:center;justify-content:center}
+
+.disclaimer{border:1px solid rgba(251,191,36,.25);background:rgba(251,191,36,.06);
+  border-radius:var(--r-md);padding:16px 18px;font-size:12.8px;color:#d9c9a3;line-height:1.75}
+.disclaimer b{color:var(--warn)}
+
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:30px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+  border:none;border-radius:12px;padding:13px 30px;font-size:14.5px;font-weight:600;letter-spacing:.05em;
+  transition:transform .18s,box-shadow .18s,opacity .18s,background .18s;color:var(--tx);
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);box-shadow:0 10px 30px rgba(109,127,248,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(109,127,248,.5)}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--tx2)}
+.btn.ghost:hover{border-color:var(--ind);color:var(--tx)}
+.btn.danger-ghost{background:transparent;border:1px solid rgba(248,113,113,.35);color:var(--err)}
+.btn.danger-ghost:hover{background:rgba(248,113,113,.08)}
+.btn.small{padding:8px 16px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+.resume-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;
+  border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.07);
+  border-radius:var(--r-md);padding:14px 18px;margin-bottom:18px;animation:fadeIn .4s both}
+.resume-banner .rb-txt{font-size:13.5px;color:#bfe3f7}
+.resume-banner .rb-txt b{color:#fff}
+
+.hist-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;
+  padding:13px 4px;border-bottom:1px dashed rgba(148,163,184,.12)}
+.hist-item:last-child{border-bottom:none}
+.hist-date{font-family:var(--mono);font-size:12.5px;color:var(--tx3)}
+.hist-score{font-weight:700;font-size:15px}
+.hist-iq{font-size:12px;color:var(--tx2)}
+.empty-note{color:var(--tx3);font-size:13px;text-align:center;padding:14px 0}
+
+.footer-note{margin-top:44px;text-align:center;color:var(--tx3);font-size:12px;line-height:2}
+.footer-note a{color:var(--tx3);text-decoration:underline dotted;cursor:pointer}
+.footer-note a:hover{color:var(--tx2)}
+
+/* ---------- 示例题 ---------- */
+.ex-wrap{max-width:720px;margin:0 auto}
+.ex-head{text-align:center;margin-bottom:22px}
+.ex-head h2{font-size:22px;letter-spacing:.08em}
+.ex-head p{color:var(--tx2);font-size:13.5px;margin-top:6px}
+.ex-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:11.5px;letter-spacing:.15em;
+  border:1px solid rgba(52,211,153,.4);color:var(--ok);background:rgba(52,211,153,.08);margin-bottom:12px}
+.ex-feedback{margin-top:16px;border-radius:var(--r-md);padding:14px 18px;font-size:13.5px;
+  display:none;animation:popIn .3s both}
+.ex-feedback.show{display:block}
+.ex-feedback.ok{border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);color:#bbf7d9}
+.ex-feedback.no{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#fecaca}
+
+/* ---------- 测试界面 ---------- */
+.tbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 16px;margin:-8px -8px 20px;border-radius:var(--r-md);
+  background:rgba(8,12,26,.82);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.tmod{display:flex;flex-direction:column;min-width:130px}
+.tmod-idx{font-size:10.5px;color:var(--tx3);letter-spacing:.18em}
+.tmod-name{font-size:14px;font-weight:700;color:#c7d2fe}
+.tprog{flex:1;min-width:180px}
+.segs{display:flex;gap:4px;height:8px}
+.seg{flex:1;background:rgba(148,163,184,.12);border-radius:99px;overflow:hidden;position:relative}
+.seg i{display:block;height:100%;width:0%;background:var(--grad);border-radius:99px;transition:width .4s cubic-bezier(.22,.8,.35,1)}
+.seg.cur{box-shadow:0 0 0 1.5px rgba(109,127,248,.65)}
+.qcount{font-size:11.5px;color:var(--tx3);margin-top:5px;font-family:var(--mono);letter-spacing:.05em}
+.ttime{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:17px;font-weight:700;
+  color:var(--tx);padding:7px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);min-width:88px;justify-content:center}
+.ttime svg{opacity:.7}
+.ttime.warn{color:var(--warn);border-color:rgba(251,191,36,.5)}
+.ttime.danger{color:var(--err);border-color:rgba(248,113,113,.55);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+.qcard{max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:28px 30px;box-shadow:var(--shadow);animation:fadeUp .4s both}
+.qcard.swap{animation:fadeUp .38s cubic-bezier(.22,.8,.35,1) both}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qno{font-family:var(--mono);font-size:12px;color:var(--tx3);letter-spacing:.1em}
+.qtext{font-size:15.5px;font-weight:600;line-height:1.75;margin-bottom:18px}
+.qfig{display:flex;justify-content:center;align-items:center;margin:6px 0 22px;min-height:60px}
+.fig{width:100%;max-width:520px;height:auto;display:block}
+.fig.narrow{max-width:380px}
+.fig.wide{max-width:680px}
+
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:13px 16px;color:var(--tx);font-size:14.5px;transition:border-color .18s,background .18s,transform .12s;
+  -webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:var(--ind);background:rgba(109,127,248,.08)}
+.opt:active{transform:scale(.99)}
+.opt .key{flex:0 0 30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--tx2);
+  border:1px solid var(--line2);background:rgba(148,163,184,.06);transition:all .18s}
+.opt.sel{border-color:var(--ind);background:rgba(109,127,248,.14);box-shadow:0 0 0 1px rgba(109,127,248,.4),0 6px 22px rgba(109,127,248,.15)}
+.opt.sel .key{background:var(--grad);color:#fff;border-color:transparent}
+.opt.locked{pointer-events:none;opacity:.85}
+.opt .fig{max-width:170px;margin:0 auto}
+.opt-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:34px}
+.opt-body.left{justify-content:flex-start}
+
+.locked-note{display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px 14px;border-radius:10px;
+  background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);color:#fca5a5;font-size:12.5px}
+.review-note{display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px 14px;border-radius:10px;
+  background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.28);color:#a5d8f3;font-size:12.5px}
+
+/* 记忆刺激呈现 */
+.stim-wrap{text-align:center;padding:26px 10px 18px}
+.stim-note{font-size:12.5px;color:var(--tx3);letter-spacing:.2em;margin-bottom:16px}
+.stim-digits{font-family:var(--mono);font-size:clamp(30px,7vw,46px);font-weight:700;letter-spacing:.35em;
+  color:#dbe3ff;text-shadow:0 0 24px rgba(109,127,248,.45);padding:8px 0 4px}
+.stim-digits.symbols{letter-spacing:.28em}
+.stim-bar{height:5px;border-radius:99px;background:rgba(148,163,184,.15);margin:20px auto 0;max-width:340px;overflow:hidden}
+.stim-bar i{display:block;height:100%;width:100%;background:var(--grad);border-radius:99px}
+.stim-hint{font-size:12px;color:var(--tx3);margin-top:12px}
+
+.qnav{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:780px;margin:18px auto 0;flex-wrap:wrap}
+.nav-hint{width:100%;text-align:center;color:var(--tx3);font-size:11.5px;margin-top:8px;letter-spacing:.04em}
+.nav-hint kbd{font-family:var(--mono);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;font-size:10.5px;color:var(--tx2)}
+
+/* ---------- 报告 ---------- */
+.rep-head{display:flex;gap:26px;flex-wrap:wrap;align-items:stretch;margin-bottom:18px}
+.score-panel{flex:1.1;min-width:280px;text-align:center;padding:30px 24px}
+.score-panel .sp-label{font-size:12px;letter-spacing:.25em;color:var(--tx3)}
+.score-big{font-size:64px;font-weight:800;font-family:var(--mono);line-height:1.15;margin:8px 0 2px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.score-band{display:inline-block;margin-top:8px;padding:5px 18px;border-radius:999px;font-size:13px;font-weight:600;
+  border:1px solid var(--line2);background:var(--panel2);letter-spacing:.1em}
+.score-sub{color:var(--tx3);font-size:12px;margin-top:12px;line-height:1.8}
+.iq-panel{flex:1.4;min-width:300px;padding:26px 28px;display:flex;flex-direction:column;justify-content:center}
+.iq-panel .sp-label{font-size:12px;letter-spacing:.25em;color:var(--tx3);margin-bottom:10px}
+.iq-range{font-family:var(--mono);font-size:38px;font-weight:800;color:#c7d2fe}
+.iq-range .dash{color:var(--tx3);font-weight:400;margin:0 8px}
+.iq-tag{display:inline-block;margin-top:6px;font-size:11px;color:var(--warn);border:1px solid rgba(251,191,36,.4);
+  padding:3px 12px;border-radius:999px;letter-spacing:.08em}
+.iq-none{font-size:14px;color:var(--tx2);line-height:1.9}
+
+.section{margin-top:18px}
+.section > h3{font-size:15px;font-weight:700;letter-spacing:.1em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.section > h3 .tick{width:4px;height:15px;border-radius:2px;background:var(--grad)}
+.radar-wrap{display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+.radar-box{flex:0 0 340px;max-width:100%;margin:0 auto}
+.radar-box svg{width:100%;height:auto}
+.dim-grid{flex:1;min-width:280px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dim-card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px}
+.dim-card .dc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.dim-card .dc-name{font-size:12.5px;color:var(--tx2)}
+.dim-card .dc-score{font-family:var(--mono);font-size:16px;font-weight:700;color:#c7d2fe}
+.bar{height:6px;border-radius:99px;background:rgba(148,163,184,.13);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width 1s cubic-bezier(.22,.8,.35,1)}
+.bar.cyn i{background:linear-gradient(90deg,#38bdf8,#818cf8)}
+.dc-meta{font-size:11px;color:var(--tx3);margin-top:6px;font-family:var(--mono)}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stat-box{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:18px;text-align:center}
+.stat-box .sb-val{font-family:var(--mono);font-size:26px;font-weight:800;color:#c7d2fe}
+.stat-box .sb-lab{font-size:12px;color:var(--tx3);margin-top:4px;letter-spacing:.06em}
+.diff-row{display:flex;align-items:center;gap:12px;margin:10px 0}
+.diff-row .dl{flex:0 0 74px;font-size:12.5px;color:var(--tx2)}
+.diff-row .bar{flex:1}
+.diff-row .dv{flex:0 0 84px;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--tx2)}
+
+.insight{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed rgba(148,163,184,.12)}
+.insight:last-child{border-bottom:none}
+.insight .ic{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;
+  background:var(--grad-soft);border:1px solid var(--line2)}
+.insight .ib b{display:block;font-size:13.5px;margin-bottom:3px}
+.insight .ib span{font-size:13px;color:var(--tx2);line-height:1.8}
+
+.suggest li{margin:0 0 12px 18px;color:var(--tx2);font-size:13.5px;line-height:1.85}
+.suggest li b{color:var(--tx)}
+.method{font-size:12.5px;color:var(--tx3);line-height:2}
+.method code{font-family:var(--mono);color:var(--tx2);background:rgba(148,163,184,.08);padding:1px 7px;border-radius:5px;font-size:11.5px}
+.rep-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.tagline-note{font-size:12px;color:var(--tx3);text-align:center;margin-top:10px}
+
+/* ---------- 自检 / Toast ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(4,7,16,.86);backdrop-filter:blur(8px);
+  display:none;align-items:flex-start;justify-content:center;padding:40px 18px;overflow:auto}
+.overlay.show{display:flex}
+.st-panel{max-width:640px;width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-lg);padding:26px 28px;animation:popIn .3s both}
+.st-panel h3{font-size:16px;letter-spacing:.1em;margin-bottom:14px}
+.st-item{display:flex;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed rgba(148,163,184,.1)}
+.st-item:last-of-type{border-bottom:none}
+.st-pass{color:var(--ok)} .st-fail{color:var(--err)} .st-info{color:var(--tx2)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);z-index:120;
+  background:var(--bg2);border:1px solid var(--line2);color:var(--tx);padding:11px 22px;border-radius:12px;
+  font-size:13px;opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:860px){
+  .grid-modules{grid-template-columns:1fr 1fr}
+  .split,.tri{grid-template-columns:1fr}
+  .dim-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .shell{padding:18px 14px 60px}
+  .grid-modules{grid-template-columns:1fr}
+  .dim-grid{grid-template-columns:1fr}
+  .qcard{padding:20px 16px}
+  .tbar{gap:10px;padding:10px 12px}
+  .tmod{min-width:0}
+  .ttime{font-size:15px;min-width:76px;padding:6px 10px}
+  .qnav{justify-content:center}
+  .radar-box{flex-basis:280px}
+  .rep-head{gap:14px}
+  .score-big{font-size:52px}
+  .btn{padding:12px 22px}
+  .nav-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .bgfx,.tbar,.rep-actions,.footer-note{display:none!important}
+  .card,.qcard{box-shadow:none;border-color:#ccc;background:#fff}
+}
+</style>
+</head>
+<body>
+<noscript><div style="padding:40px;text-align:center">本系统需要启用 JavaScript 才能运行。</div></noscript>
+
+<div class="bgfx" aria-hidden="true">
+  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+  <div class="gridfx"></div>
+</div>
+
+<div class="shell">
+
+  <!-- ================= 首页 ================= -->
+  <section id="scr-home" class="screen active">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" fill="none">
+        <path d="M22 3 39 12.5v19L22 41 5 31.5v-19z" stroke="url(#bg1)" stroke-width="2"/>
+        <path d="M22 10 32.5 16v12L22 34 11.5 28V16z" stroke="#38bdf8" stroke-width="1.4" opacity=".8"/>
+        <circle cx="22" cy="22" r="3.4" fill="#a78bfa"/>
+        <defs><linearGradient id="bg1" x1="0" y1="0" x2="44" y2="44">
+          <stop stop-color="#6d7ff8"/><stop offset="1" stop-color="#a78bfa"/>
+        </linearGradient></defs>
+      </svg>
+      <div>
+        <div class="brand-name">COGNIMETER</div>
+        <div class="brand-sub">认知能力综合测评系统 · v1.0</div>
+      </div>
+    </div>
+
+    <div id="resume-slot"></div>
+
+    <div class="hero">
+      <h1>认知能力<span class="grad">综合测评</span></h1>
+      <p class="tagline">借鉴 WAIS 韦氏量表、瑞文渐进矩阵与 CHC 人类认知能力理论维度框架设计的原创认知评估工具，
+      考察流体推理、空间加工、工作记忆与认知灵活性等核心能力。</p>
+      <div class="meta-chips">
+        <span class="chip"><span class="dot"></span><b>57</b>&nbsp;道原创题目</span>
+        <span class="chip"><span class="dot"></span><b>6</b>&nbsp;大认知维度</span>
+        <span class="chip"><span class="dot"></span>预计&nbsp;<b>30–50</b>&nbsp;分钟</span>
+        <span class="chip"><span class="dot"></span>完全离线 · 数据仅存本机</span>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn primary" id="btn-start">开 始 测 评</button>
+      <button class="btn ghost" id="btn-history">历史报告</button>
+    </div>
+
+    <div class="card section">
+      <h3><span class="tick"></span>六大认知维度</h3>
+      <div class="grid-modules" id="mod-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="tick"></span>测评规则</h3>
+      <ul class="rules">
+        <li>共 <b>57</b> 道正式题目（另含 1 道不计分示例题），覆盖六个认知模块，难度由易到难递进。</li>
+        <li>每屏仅呈现一道题，每题设有<b>限时</b>；倒计时基于系统时钟，切换页面或网络状况不会影响计时准确性。超时后该题锁定并自动进入下一题。</li>
+        <li>工作记忆模块的题目会<b>先短暂呈现记忆材料</b>，呈现期间无法作答，请集中注意。</li>
+        <li>作答过程中<b>不会显示对错</b>，以保证后续测试的公正性；提交后统一生成报告。</li>
+        <li>支持<b>上一题 / 下一题</b>回看与修改（超时锁定的题目除外）；进度实时自动保存，中途关闭页面后可从上次位置继续。</li>
+        <li>建议在安静环境中<b>一次性完成</b>，使用理解能力不受限的设备与浏览器。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="tick"></span>重要声明</h3>
+      <div class="disclaimer">
+        <b>本工具不是临床标准化智力测验。</b> 题目为原创设计，借鉴经典智力测验的维度划分思想，但<b>未经大样本常模标准化</b>，
+        不能替代 WAIS、斯坦福-比奈等经过信效度检验的专业量表，亦不能用于任何临床诊断、招生或雇佣决策。
+        报告中提供的"探索性 IQ 估算区间"仅为基于假设映射的<b>粗略参照</b>，受题目样本、临场状态、设备与环境影响显著，
+        请勿将其视为智力高低的科学结论。单次测试表现 ≠ 稳定能力，更 ≠ 人的价值。
+      </div>
+    </div>
+
+    <div class="card" id="hist-card" style="display:none">
+      <h3><span class="tick"></span>历史测评报告</h3>
+      <div id="hist-list"></div>
+    </div>
+
+    <div class="footer-note">
+      CogniMeter · 本地运行，无任何网络请求 · 清除浏览器数据将同时清除本机保存的进度与报告<br>
+      <a id="lnk-selftest" href="#selftest">系统自检</a> · <span id="ver-note">题库结构与评分算法校验 v1.0</span>
+    </div>
+  </section>
+
+  <!-- ================= 示例题 ================= -->
+  <section id="scr-example" class="screen">
+    <div class="ex-wrap">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 44 44" fill="none">
+          <path d="M22 3 39 12.5v19L22 41 5 31.5v-19z" stroke="#6d7ff8" stroke-width="2"/>
+          <circle cx="22" cy="22" r="3.4" fill="#38bdf8"/>
+        </svg>
+        <div><div class="brand-name">COGNIMETER</div><div class="brand-sub">示例练习</div></div>
+      </div>
+      <div class="ex-head">
+        <span class="ex-badge">示例题 · 不计入成绩</span>
+        <h2>体验答题方式</h2>
+        <p>正式测试前，请先完成下面一道示例题，熟悉界面与作答方式。</p>
+      </div>
+      <div class="qcard" id="ex-card"></div>
+      <div class="cta-row">
+        <button class="btn ghost" id="btn-ex-back">返回首页</button>
+        <button class="btn primary" id="btn-ex-go">进入正式测试 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 正式测试 ================= -->
+  <section id="scr-test" class="screen">
+    <div class="tbar">
+      <div class="tmod">
+        <span class="tmod-idx" id="tb-idx">模块 1 / 6</span>
+        <span class="tmod-name" id="tb-name">抽象逻辑推理</span>
+      </div>
+      <div class="tprog">
+        <div class="segs" id="tb-segs"></div>
+        <div class="qcount" id="tb-count">第 1 / 57 题</div>
+      </div>
+      <div class="ttime" id="tb-time">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span id="tb-time-txt">--:--</span>
+      </div>
+    </div>
+    <div class="qcard" id="qcard"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="btn-prev">← 上一题</button>
+      <button class="btn ghost small" id="btn-save-exit">保存并退出</button>
+      <button class="btn primary" id="btn-next">下一题 →</button>
+    </div>
+    <div class="nav-hint">快捷键：<kbd>A</kbd>–<kbd>D</kbd> 或 <kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>←</kbd><kbd>→</kbd> 翻题 · 选择后仍可修改，提交前不会公布答案</div>
+  </section>
+
+  <!-- ================= 报告 ================= -->
+  <section id="scr-report" class="screen">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" fill="none">
+        <path d="M22 3 39 12.5v19L22 41 5 31.5v-19z" stroke="#a78bfa" stroke-width="2"/>
+        <circle cx="22" cy="22" r="3.4" fill="#38bdf8"/>
+      </svg>
+      <div><div class="brand-name">COGNIMETER</div><div class="brand-sub">认知能力测评报告</div></div>
+    </div>
+    <div id="report-body"></div>
+    <div class="rep-actions">
+      <button class="btn primary" id="btn-retake">重新测试</button>
+      <button class="btn ghost" id="btn-rep-home">返回首页</button>
+      <button class="btn ghost" id="btn-print">打印 / 保存 PDF</button>
+    </div>
+    <div class="tagline-note">报告仅描述本次测试样本中的相对表现，不构成对智力的定性结论。</div>
+  </section>
+
+  <!-- ================= 历史 ================= -->
+  <section id="scr-history" class="screen">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" fill="none">
+        <path d="M22 3 39 12.5v19L22 41 5 31.5v-19z" stroke="#6d7ff8" stroke-width="2"/>
+        <circle cx="22" cy="22" r="3.4" fill="#38bdf8"/>
+      </svg>
+      <div><div class="brand-name">COGNIMETER</div><div class="brand-sub">历史测评记录</div></div>
+    </div>
+    <div class="card">
+      <h3><span class="tick"></span>本机保存的测评报告</h3>
+      <div id="hist-list-full"></div>
+    </div>
+    <div class="cta-row"><button class="btn ghost" id="btn-hist-back">← 返回首页</button></div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="st-overlay">
+  <div class="st-panel">
+    <h3>系统自检报告</h3>
+    <div id="st-body"></div>
+    <div class="cta-row"><button class="btn ghost small" id="btn-st-close">关闭</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   CogniMeter · 单文件认知测评系统
+   结构分区：
+     [1] 通用工具        [2] SVG 图形引擎
+     [3] 题库（独立管理） [4] 答案数据库与自动校验
+     [5] 会话状态与持久化 [6] 测试引擎（计时/导航）
+     [7] 评分算法        [8] 报告生成
+     [9] 自检模式        [10] 启动
+   ================================================================ */
+
+/* ---------------- [1] 通用工具 ---------------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mulberry32(seed){ let a = seed >>> 0; return function(){ a |= 0; a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffleSeeded(arr, rnd){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){
+  const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtMs(ms){ const s = Math.max(0, Math.round(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0'); }
+function fmtDate(ts){ const d = new Date(ts);
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('show'), ms || 2600); }
+/* 自绘确认框（替代原生 confirm，避免阻塞与样式割裂）；点击遮罩=取消 */
+function showConfirm(msg, okLabel, danger){
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay show';
+    ov.innerHTML = '<div class="st-panel" style="max-width:430px">' +
+      '<h3 style="margin-bottom:10px">请确认</h3>' +
+      '<p style="color:var(--tx2);font-size:13.5px;line-height:1.9;white-space:pre-line">' + esc(msg) + '</p>' +
+      '<div class="cta-row" style="margin-top:18px;justify-content:flex-end">' +
+      '<button class="btn ghost small" data-cf="0">取消</button>' +
+      '<button class="btn small ' + (danger ? 'danger-ghost' : 'primary') + '" data-cf="1">' + esc(okLabel || '确定') + '</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('[data-cf]');
+      if(b){ ov.remove(); resolve(b.dataset.cf === '1'); }
+      else if(e.target === ov){ ov.remove(); resolve(false); }
+    });
+  });
+}
+
+/* ---------------- [2] SVG 图形引擎 ----------------
+   所有图形题均由以下纯函数生成，保证风格统一、无外部依赖。 */
+const FC = { line:'#c7d2fe', solid:'#8b9bf7', hatch:'#9aa8ff', accent:'#38bdf8',
+             dim:'#5d6b8c', warn:'#fbbf24', bg:'#0e1428', red:'#f87171', green:'#4ade80' };
+let __gid = 0;
+
+function svgWrap(inner, w, h, cls){
+  return '<svg class="fig ' + (cls||'') + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
+}
+function polyPts(cx, cy, r, n, rot){
+  const p = []; const r0 = (rot || 0) - 90;
+  for(let i = 0; i < n; i++){ const a = (r0 + i * 360 / n) * Math.PI / 180;
+    p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+  return p.join(' ');
+}
+function hatchDef(id){
+  return '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">' +
+         '<rect width="7" height="7" fill="rgba(139,155,247,.08)"/>' +
+         '<line x1="0" y1="0" x2="0" y2="7" stroke="' + FC.hatch + '" stroke-width="2.2"/></pattern>';
+}
+function fillOf(kind, hid){
+  if(kind === 'solid') return FC.solid;
+  if(kind === 'hatch') return 'url(#' + hid + ')';
+  return 'none';
+}
+/* 单一几何图形：n 边正多边形 / 圆，可带填充与内部点数 */
+function shapeInner(nSides, opt){
+  opt = opt || {};
+  const hid = 'ht' + (++__gid);
+  let s = '';
+  if(opt.hatch) s += '<defs>' + hatchDef(hid) + '</defs>';
+  const fill = fillOf(opt.fill || 'line', hid);
+  const stroke = opt.stroke || FC.line;
+  const sw = opt.sw || 3;
+  if(nSides === 0){
+    s += '<circle cx="50" cy="50" r="' + (opt.r || 32) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+  } else {
+    s += '<polygon points="' + polyPts(50, 50, opt.r || 34, nSides, opt.rot || 0) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+  }
+  if(opt.dots){
+    const off = DOT_OFF[clamp(opt.dots, 1, 6)] || DOT_OFF[1];
+    const dr = opt.dotR || 4.6;
+    for(const d of off) s += '<circle cx="' + (50 + d[0]) + '" cy="' + (50 + d[1]) + '" r="' + dr + '" fill="' + (opt.dotColor || FC.accent) + '"/>';
+  }
+  return s;
+}
+const DOT_OFF = {
+  1:[[0,0]], 2:[[-9,0],[9,0]], 3:[[0,-10],[-9,7],[9,7]],
+  4:[[-9,-9],[9,-9],[-9,9],[9,9]], 5:[[0,-11],[-10,-3],[-6,9],[6,9],[10,-3]],
+  6:[[-9,-10],[9,-10],[-9,0],[9,0],[-9,10],[9,10]]
+};
+function figShape(nSides, opt){ return svgWrap(shapeInner(nSides, opt), 100, 100, opt.cls || 'narrow'); }
+function iShape(nSides, opt){ return shapeInner(nSides, opt); }
+function dotCircle(n, cls){
+  return figShape(0, {fill:'line', dots:n, dotColor:FC.accent, r:34, cls:cls});
+}
+function iQMark(){
+  return '<rect x="14" y="14" width="72" height="72" rx="10" fill="none" stroke="' + FC.dim + '" stroke-width="2.4" stroke-dasharray="7 6"/>' +
+    '<text x="50" y="63" text-anchor="middle" font-size="34" font-weight="700" fill="#8fa0c8">?</text>';
+}
+function qMarkFig(){ return svgWrap(iQMark(), 100, 100, 'narrow'); }
+function iDotCircle(n){ return shapeInner(0, {fill:'line', dots:n, dotColor:FC.accent, r:34}); }
+/* 箭头内容：deg 以正东为 0°，逆时针为正（90=向上） */
+function iArrow(deg, opt){
+  opt = opt || {};
+  const len = opt.len || 30, col = opt.color || FC.accent, sw = opt.sw || 5;
+  const a = deg * Math.PI / 180, cx = 50, cy = 50;
+  const tx = cx - len * Math.cos(a), ty = cy + len * Math.sin(a);
+  const hx = cx + len * Math.cos(a), hy = cy - len * Math.sin(a);
+  const wing = (da) => { const b = (deg + da) * Math.PI / 180;
+    return 'M' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + (hx + 13 * Math.cos(b)).toFixed(1) + ' ' + (hy - 13 * Math.sin(b)).toFixed(1); };
+  return '<g stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" fill="none">' +
+    '<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '"/>' +
+    '<path d="' + wing(150) + '"/>' + '<path d="' + wing(-150) + '"/></g>';
+}
+function figArrow(deg, opt){ return svgWrap(iArrow(deg, opt), 100, 100, 'narrow'); }
+/* 点阵簇（独立排列的 k 个点） */
+function iDotCluster(k){
+  let s = ''; const per = 6, gx = 17, gy = 17;
+  const rows = Math.ceil(k / per);
+  let left = k;
+  for(let r = 0; r < rows; r++){
+    const inRow = Math.min(per, left); left -= inRow;
+    const x0 = 50 - (inRow - 1) * gx / 2, y0 = 50 - (rows - 1) * gy / 2 + r * gy;
+    for(let i = 0; i < inRow; i++)
+      s += '<circle cx="' + (x0 + i * gx).toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="5" fill="' + FC.accent + '"/>';
+  }
+  return s;
+}
+function figDotCluster(k, cls){ return svgWrap(iDotCluster(k), 100, 100, cls || 'narrow'); }
+/* 面板布局：横向序列（带箭头分隔） */
+function figSeq(panels, opt){
+  opt = opt || {};
+  const pw = 100, gap = opt.gap || 30, h = 116, y0 = 8;
+  const n = panels.length;
+  const w = n * pw + (n - 1) * gap;
+  let s = '';
+  panels.forEach((p, i) => {
+    const x = i * (pw + gap);
+    s += '<g transform="translate(' + x + ',' + y0 + ')">' + p + '</g>';
+    if(i < n - 1){
+      const ax = x + pw + gap / 2, ay = y0 + 50;
+      s += '<g stroke="' + FC.dim + '" stroke-width="2.6" stroke-linecap="round" fill="none">' +
+           '<line x1="' + (ax - 8) + '" y1="' + ay + '" x2="' + (ax + 7) + '" y2="' + ay + '"/>' +
+           '<path d="M' + (ax + 1) + ' ' + (ay - 6) + ' L' + (ax + 8) + ' ' + ay + ' L' + (ax + 1) + ' ' + (ay + 6) + '"/></g>';
+    }
+  });
+  return svgWrap(s, w, h, w > 430 ? 'wide' : '');
+}
+function iSolidCircle(){ return '<circle cx="50" cy="50" r="30" fill="' + FC.solid + '"/>'; }
+function solidCircleFig(){ return svgWrap(iSolidCircle(), 100, 100, 'narrow'); }
+function iRect(){
+  return '<g transform="translate(50,50) scale(1.45,0.82) translate(-50,-50)"><polygon points="' + polyPts(50, 50, 30, 4, 45) + '" fill="none" stroke="' + FC.line + '" stroke-width="2.6" stroke-linejoin="round"/></g>';
+}
+function figRect(){ return svgWrap(iRect(), 100, 100, 'narrow'); }
+/* 3×3 矩阵 */
+function figMatrix(cells, opt){
+  opt = opt || {};
+  const cell = 104, pad = 8, n = 3;
+  const w = n * cell + pad * 2, h = w;
+  let s = '<defs>' + hatchDef('mtx' + (++__gid)) + '</defs>';
+  s += '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="14" fill="rgba(148,163,184,.04)" stroke="' + FC.dim + '" stroke-width="1.6"/>';
+  for(let i = 0; i <= n; i++){
+    s += '<line x1="' + (pad + i * cell) + '" y1="' + pad + '" x2="' + (pad + i * cell) + '" y2="' + (h - pad) + '" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+    s += '<line x1="' + pad + '" y1="' + (pad + i * cell) + '" x2="' + (w - pad) + '" y2="' + (pad + i * cell) + '" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+  }
+  cells.forEach((c, i) => {
+    if(c === null) return;
+    const r = Math.floor(i / n), col = i % n;
+    s += '<g transform="translate(' + (pad + col * cell + 2) + ',' + (pad + r * cell + 2) + ') scale(1.0)">' + c + '</g>';
+  });
+  return svgWrap(s, w, h, '');
+}
+/* 单元格内 100×100 内容 → 缩放到矩阵格 */
+function mtxCell(inner){ return '<g transform="scale(1)">' + inner + '</g>'; }
+/* 类比双对：A→B / C→? */
+function figPairs(rows){
+  const pw = 100, gap = 34, rh = 118, pad = 10;
+  const w = pw * 2 + gap + pad * 2, h = rows.length * rh + pad * 2;
+  let s = '';
+  rows.forEach((row, ri) => {
+    const y = pad + ri * rh;
+    s += '<g transform="translate(' + pad + ',' + y + ')">' + row[0] + '</g>';
+    const ax = pad + pw + gap / 2, ay = y + 50;
+    s += '<g stroke="' + FC.dim + '" stroke-width="2.6" stroke-linecap="round" fill="none">' +
+         '<line x1="' + (ax - 9) + '" y1="' + ay + '" x2="' + (ax + 8) + '" y2="' + ay + '"/>' +
+         '<path d="M' + (ax + 1) + ' ' + (ay - 6) + ' L' + (ax + 8) + ' ' + ay + ' L' + (ax + 1) + ' ' + (ay + 6) + '"/></g>';
+    s += '<g transform="translate(' + (pad + pw + gap) + ',' + y + ')">' + row[1] + '</g>';
+  });
+  return svgWrap(s, w, h, 'narrow');
+}
+/* 网格（可含高亮格 / 中线） */
+function figGrid(opt){
+  const n = opt.n || 3, cell = opt.cell || 44, pad = 6;
+  const w = n * cell + pad * 2, h = w;
+  let s = '';
+  s += '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="8" fill="rgba(148,163,184,.04)" stroke="' + FC.dim + '" stroke-width="1.5"/>';
+  for(let i = 1; i < n; i++){
+    s += '<line x1="' + (pad + i * cell) + '" y1="' + pad + '" x2="' + (pad + i * cell) + '" y2="' + (h - pad) + '" stroke="rgba(148,163,184,.22)" stroke-width="1"/>';
+    s += '<line x1="' + pad + '" y1="' + (pad + i * cell) + '" x2="' + (w - pad) + '" y2="' + (pad + i * cell) + '" stroke="rgba(148,163,184,.22)" stroke-width="1"/>';
+  }
+  if(opt.mid === 'h'){
+    s += '<line x1="' + pad + '" y1="' + (h / 2) + '" x2="' + (w - pad) + '" y2="' + (h / 2) + '" stroke="' + FC.warn + '" stroke-width="2" stroke-dasharray="8 6"/>';
+  }
+  if(opt.mid === 'v'){
+    s += '<line x1="' + (w / 2) + '" y1="' + pad + '" x2="' + (w / 2) + '" y2="' + (h - pad) + '" stroke="' + FC.warn + '" stroke-width="2" stroke-dasharray="8 6"/>';
+  }
+  (opt.hl || []).forEach(key => {
+    const parts = String(key).split(','); const r = +parts[0], c = +parts[1];
+    s += '<rect x="' + (pad + c * cell + 3) + '" y="' + (pad + r * cell + 3) + '" width="' + (cell - 6) + '" height="' + (cell - 6) + '" rx="6" fill="' + (opt.hlFill || FC.solid) + '" opacity=".9"/>';
+  });
+  (opt.dots || []).forEach(key => {
+    const parts = String(key).split(','); const r = +parts[0], c = +parts[1];
+    s += '<circle cx="' + (pad + c * cell + cell / 2) + '" cy="' + (pad + r * cell + cell / 2) + '" r="' + (opt.dotR || 7) + '" fill="' + (opt.dotFill || FC.accent) + '"/>';
+  });
+  return svgWrap(s, w, h, 'narrow');
+}
+/* 方格拼块（L 形等） */
+function figCells(cells, opt){
+  opt = opt || {};
+  const cell = opt.cell || 30, pad = 8;
+  let maxR = 0, maxC = 0;
+  cells.forEach(c => { maxR = Math.max(maxR, c[0]); maxC = Math.max(maxC, c[1]); });
+  const w = (maxC + 1) * cell + pad * 2, h = (maxR + 1) * cell + pad * 2;
+  let s = '';
+  cells.forEach(c => {
+    s += '<rect x="' + (pad + c[1] * cell + 1.5) + '" y="' + (pad + c[0] * cell + 1.5) + '" width="' + (cell - 3) + '" height="' + (cell - 3) + '" rx="5" fill="' + FC.solid + '" stroke="' + FC.line + '" stroke-width="1.6" opacity=".92"/>';
+  });
+  return svgWrap(s, w, h, 'narrow');
+}
+/* 纸张折叠打孔：holes = [[r,c]... 归一化 0-1 坐标], crease = 'v'|'h' */
+function figPaper(holes, crease){
+  const S = 120, pad = 10;
+  let s = '<rect x="' + pad + '" y="' + pad + '" width="' + S + '" height="' + S + '" rx="8" fill="rgba(199,210,254,.07)" stroke="' + FC.line + '" stroke-width="2.4"/>';
+  if(crease === 'v') s += '<line x1="' + (pad + S / 2) + '" y1="' + (pad + 4) + '" x2="' + (pad + S / 2) + '" y2="' + (pad + S - 4) + '" stroke="' + FC.warn + '" stroke-width="1.8" stroke-dasharray="7 6"/>';
+  if(crease === 'h') s += '<line x1="' + (pad + 4) + '" y1="' + (pad + S / 2) + '" x2="' + (pad + S - 4) + '" y2="' + (pad + S / 2) + '" stroke="' + FC.warn + '" stroke-width="1.8" stroke-dasharray="7 6"/>';
+  holes.forEach(hp => {
+    s += '<circle cx="' + (pad + hp[0] * S) + '" cy="' + (pad + hp[1] * S) + '" r="7" fill="' + FC.bg + '" stroke="' + FC.accent + '" stroke-width="2.4"/>';
+  });
+  return svgWrap(s, S + pad * 2, S + pad * 2, 'narrow');
+}
+/* 正方体展开图（十字形）：strip 4 格 + 上下各 1 格 */
+function figNet(symbols, opt){
+  opt = opt || {};
+  const cell = 56, pad = 10;
+  const w = cell * 4 + pad * 2, h = cell * 3 + pad * 2;
+  const pos = [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]]; /* [行,列]：上格、中排4格、下格（十字形） */
+  let s = '';
+  pos.forEach((pc, i) => {
+    const x = pad + pc[1] * cell, y = pad + pc[0] * cell;
+    s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (cell - 4) + '" height="' + (cell - 4) + '" rx="7" fill="rgba(148,163,184,.06)" stroke="' + FC.line + '" stroke-width="2" stroke-dasharray="6 5"/>';
+    s += '<text x="' + (x + cell / 2) + '" y="' + (y + cell / 2 + 9) + '" text-anchor="middle" font-size="24" fill="' + (opt.symColor || FC.line) + '" font-weight="700">' + symbols[i] + '</text>';
+  });
+  return svgWrap(s, w, h, '');
+}
+/* 等距立方体堆叠：cubes = [{x,z,y}] */
+function figIso(cubes, opt){
+  opt = opt || {};
+  const s = opt.s || 30;
+  const P = (x, y, z) => [(x - z) * s, (x + z) * s * 0.5 - y * s * 0.96];
+  const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const sorted = cubes.slice().sort((a, b) => (a.x + a.z) - (b.x + b.z) || a.y - b.y);
+  const fa0 = P(1.5, 0, 2.4), fb0 = P(1.5, 0, 1.3);
+  let minX = Math.min(fa0[0], fb0[0]), maxX = Math.max(fa0[0], fb0[0]);
+  let minY = Math.min(fa0[1], fb0[1]), maxY = Math.max(fa0[1], fb0[1]);
+  cubes.forEach(c => { [[c.x,c.y,c.z],[c.x+1,c.y,c.z],[c.x,c.y,c.z+1],[c.x+1,c.y,c.z+1],
+    [c.x,c.y+1,c.z],[c.x+1,c.y+1,c.z],[c.x,c.y+1,c.z+1],[c.x+1,c.y+1,c.z+1]].forEach(v => {
+    const p = P(v[0], v[1], v[2]);
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+  }); });
+  const ox = 20 - minX, oy = 16 - minY;
+  const OFF = p => [p[0] + ox, p[1] + oy];
+  let s2 = '';
+  sorted.forEach(c => {
+    const top = [OFF(P(c.x,c.y+1,c.z)), OFF(P(c.x+1,c.y+1,c.z)), OFF(P(c.x+1,c.y+1,c.z+1)), OFF(P(c.x,c.y+1,c.z+1))];
+    const right = [OFF(P(c.x+1,c.y,c.z)), OFF(P(c.x+1,c.y+1,c.z)), OFF(P(c.x+1,c.y+1,c.z+1)), OFF(P(c.x+1,c.y,c.z+1))];
+    const front = [OFF(P(c.x,c.y,c.z+1)), OFF(P(c.x,c.y+1,c.z+1)), OFF(P(c.x+1,c.y+1,c.z+1)), OFF(P(c.x+1,c.y,c.z+1))];
+    s2 += '<polygon points="' + pts(top) + '" fill="#8ea2ff" stroke="#0b1120" stroke-width="1.4"/>';
+    s2 += '<polygon points="' + pts(right) + '" fill="#5b6bd5" stroke="#0b1120" stroke-width="1.4"/>';
+    s2 += '<polygon points="' + pts(front) + '" fill="#414f9e" stroke="#0b1120" stroke-width="1.4"/>';
+  });
+  /* 正面观察方向箭头（从前方指向堆叠体） */
+  const fa = OFF(fa0), fb = OFF(fb0);
+  s2 += '<g stroke="' + FC.warn + '" stroke-width="3" stroke-linecap="round" fill="none">' +
+        '<line x1="' + fa[0].toFixed(1) + '" y1="' + fa[1].toFixed(1) + '" x2="' + fb[0].toFixed(1) + '" y2="' + fb[1].toFixed(1) + '"/>' +
+        '<path d="M' + (fb[0] - 7).toFixed(1) + ' ' + (fb[1] - 4).toFixed(1) + ' L' + fb[0].toFixed(1) + ' ' + fb[1].toFixed(1) + ' L' + (fb[0] + 7).toFixed(1) + ' ' + (fb[1] - 4).toFixed(1) + '"/></g>';
+  s2 += '<text x="' + (fa[0] + 8).toFixed(1) + '" y="' + (fa[1] + 6).toFixed(1) + '" font-size="13" fill="' + FC.warn + '">正面</text>';
+  const W = Math.ceil(maxX - minX) + 40, H = Math.ceil(maxY - minY) + 32;
+  return svgWrap(s2, W, H, '');
+}
+/* 主视图剪影（列高数组） */
+function figSilhouette(heights){
+  const cell = 30, pad = 8;
+  const maxH = Math.max.apply(null, heights);
+  const w = heights.length * cell + pad * 2, h = maxH * cell + pad * 2;
+  let s = '';
+  heights.forEach((hh, i) => {
+    for(let j = 0; j < hh; j++){
+      s += '<rect x="' + (pad + i * cell + 1.5) + '" y="' + (pad + (maxH - 1 - j) * cell + 1.5) + '" width="' + (cell - 3) + '" height="' + (cell - 3) + '" rx="4" fill="' + FC.solid + '" stroke="' + FC.line + '" stroke-width="1.5" opacity=".92"/>';
+    }
+  });
+  return svgWrap(s, w, h, 'narrow');
+}
+/* S 形曲线 */
+function figScurve(){
+  return svgWrap('<path d="M62 18 C38 18 34 34 50 44 C66 54 62 72 40 76" fill="none" stroke="' + FC.line + '" stroke-width="5" stroke-linecap="round"/>', 100, 94, 'narrow');
+}
+/* 彩色圆形序列（认知灵活 C5） */
+function figColorSeq(colors, qAt){
+  const r = 20, gap = 16, pad = 8;
+  const w = colors.length * (r * 2 + gap) - gap + pad * 2, h = r * 2 + pad * 2 + 14;
+  let s = '';
+  colors.forEach((c, i) => {
+    const x = pad + r + i * (r * 2 + gap), y = pad + r;
+    if(c === 'q'){
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + FC.dim + '" stroke-width="2.4" stroke-dasharray="6 5"/>' +
+           '<text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#8fa0c8">?</text>';
+    } else {
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>';
+    }
+  });
+  s += '<text x="' + (pad + qAt * (r * 2 + gap) + r) + '" y="' + (h - 3) + '" text-anchor="middle" font-size="12" fill="' + FC.warn + '">第' + (qAt + 1) + '个</text>';
+  return svgWrap(s, w, h, '');
+}
+/* 散点形状（C6 计数） */
+function figScatter(){
+  const tri = (x, y, sz) => '<polygon points="' + polyPts(x, y, sz, 3, 0) + '" fill="none" stroke="' + FC.line + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  const sq = (x, y, sz) => '<rect x="' + (x - sz) + '" y="' + (y - sz) + '" width="' + sz * 2 + '" height="' + sz * 2 + '" rx="3" fill="none" stroke="' + FC.line + '" stroke-width="2.6"/>';
+  const ci = (x, y, sz) => '<circle cx="' + x + '" cy="' + y + '" r="' + sz + '" fill="none" stroke="' + FC.line + '" stroke-width="2.6"/>';
+  let s = '';
+  s += tri(46, 42, 20) + tri(128, 96, 20) + tri(212, 38, 20) + tri(92, 148, 20) + tri(238, 122, 20);
+  s += sq(60, 112, 16) + sq(176, 66, 16) + sq(272, 44, 16);
+  s += ci(140, 34, 15) + ci(206, 158, 15);
+  return svgWrap(s, 320, 190, '');
+}
+/* 分类图形组（C9）：圆 / S形 / 三角 / 方 */
+function figClassify(){
+  return svgWrap(
+    '<g transform="translate(0,0)"><circle cx="50" cy="50" r="30" fill="none" stroke="' + FC.line + '" stroke-width="3"/></g>' +
+    '<g transform="translate(110,4)">' + figScurveInner() + '</g>' +
+    '<g transform="translate(220,0)"><polygon points="' + polyPts(50, 52, 32, 3, 0) + '" fill="none" stroke="' + FC.line + '" stroke-width="3" stroke-linejoin="round"/></g>' +
+    '<g transform="translate(330,4)"><rect x="22" y="22" width="56" height="56" rx="4" fill="none" stroke="' + FC.line + '" stroke-width="3"/></g>',
+    430, 104, '');
+}
+function figScurveInner(){
+  return '<path d="M62 18 C38 18 34 34 50 44 C66 54 62 72 40 76" fill="none" stroke="' + FC.line + '" stroke-width="5" stroke-linecap="round"/>';
+}
+/* 排序题图形组（C4）：实三角 / 实五边 / 空四边 / 空六边 */
+function figSortItems(){
+  return svgWrap(
+    '<g>' + shapeInner(3, {fill:'solid', sw:2.4, r:30}) + '</g>' +
+    '<g transform="translate(105,0)">' + shapeInner(5, {fill:'solid', sw:2.4, r:32}) + '</g>' +
+    '<g transform="translate(210,0)">' + shapeInner(4, {fill:'line', sw:2.8, r:32}) + '</g>' +
+    '<g transform="translate(315,0)">' + shapeInner(6, {fill:'line', sw:2.8, r:32}) + '</g>',
+    415, 100, '');
+}
+/* 记忆刺激：数字 / 符号序列（HTML） */
+function stimHTML(text, cls){
+  return '<div class="stim-wrap"><div class="stim-note">请 记 忆 · 陈 列 结 束 后 作 答</div>' +
+    '<div class="stim-digits ' + (cls || '') + '">' + esc(text) + '</div>' +
+    '<div class="stim-bar"><i id="stim-fill"></i></div>' +
+    '<div class="stim-hint">材料呈现期间不可作答，呈现结束后自动进入答题</div></div>';
+}
+/* ---------------- [3] 题库 ----------------
+   全部 57 题为原创设计；每题均经过人工逻辑验证（答案唯一、干扰项可解释）。
+   字段：id 模块mod 难度diff(1易/2中/3难) 题干text 图形fig 记忆刺激stimulus
+         选项opts(文本t或图形fig) 答案ans(索引) 解析exp */
+
+const MODULES = [
+  {id:'abs',  name:'抽象逻辑推理', short:'抽象推理', count:10,
+   desc:'图形规律、矩阵推理与序列归纳，考察流体智力中的模式识别。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><polygon points="20,5 35,32 5,32" stroke="#818cf8" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="24" r="6" stroke="#38bdf8" stroke-width="2.4"/></svg>'},
+  {id:'num',  name:'数字推理', short:'数字推理', count:11,
+   desc:'数列规律、数量关系与符号运算，考察数感与演绎推理。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="22" width="7" height="13" rx="2" fill="#818cf8"/><rect x="16" y="14" width="7" height="21" rx="2" fill="#a78bfa"/><rect x="27" y="6" width="7" height="29" rx="2" fill="#38bdf8"/></svg>'},
+  {id:'spa',  name:'空间想象能力', short:'空间想象', count:9,
+   desc:'旋转、镜像、展开图与立体组合，考察心理旋转与视觉空间加工。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><path d="M20 4 34 12v16L20 36 6 28V12z" stroke="#818cf8" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 12l14 8 14-8M20 20v16" stroke="#38bdf8" stroke-width="1.8"/></svg>'},
+  {id:'ver',  name:'语言理解能力', short:'语言理解', count:10,
+   desc:'词语关系、类比推理与概念归纳，考察言语晶体智力与逻辑表达。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><path d="M6 8h28v18H16l-8 7v-7H6z" stroke="#818cf8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="17" r="1.8" fill="#38bdf8"/><circle cx="20" cy="17" r="1.8" fill="#38bdf8"/><circle cx="26" cy="17" r="1.8" fill="#38bdf8"/></svg>'},
+  {id:'mem',  name:'工作记忆能力', short:'工作记忆', count:8,
+   desc:'信息呈现、保持与心理操作，考察记忆广度与执行控制。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><rect x="9" y="9" width="22" height="22" rx="4" stroke="#818cf8" stroke-width="2.2"/><rect x="15" y="15" width="10" height="10" rx="2" fill="#38bdf8" opacity=".85"/><path d="M14 4v5M20 4v5M26 4v5M14 31v5M20 31v5M26 31v5M4 14h5M4 20h5M4 26h5M31 14h5M31 20h5M31 26h5" stroke="#a78bfa" stroke-width="1.8"/></svg>'},
+  {id:'flex', name:'认知灵活性', short:'认知灵活', count:9,
+   desc:'规则切换、抑制控制与多条件判断，考察认知弹性与适应力。',
+   icon:'<svg viewBox="0 0 40 40" fill="none"><path d="M8 14h16l-4-4M32 26H16l4 4" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 8l6 6-6 6M12 20l-6 6 6 6" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,2) scale(.92)"/></svg>'}
+];
+
+const QB = [
+/* ================= 模块 1 · 抽象逻辑推理 ================= */
+{id:'A1', mod:'abs', diff:1,
+ text:'观察圆点数量的变化规律，问号处应填入下列哪个图形？',
+ fig:() => figSeq([iDotCircle(1), iDotCircle(2), iDotCircle(3), iQMark()]),
+ opts:[{fig:dotCircle(4)},{fig:dotCircle(3)},{fig:dotCircle(5)},{fig:figShape(4,{fill:'line',dots:4})}],
+ ans:0, exp:'每个圆内的点数依次加 1（1→2→3→4），问号处应为含 4 个点的圆。其余选项分别违反点数规律或改变了图形种类。'},
+
+{id:'A2', mod:'abs', diff:1,
+ text:'箭头按同一规律连续旋转，问号处的箭头应指向哪个方向？',
+ fig:() => figSeq([iArrow(0), iArrow(-90), iArrow(180), iQMark()]),
+ opts:[{fig:figArrow(90)},{fig:figArrow(0)},{fig:figArrow(-90)},{fig:figArrow(180)}],
+ ans:0,
+ exp:'序列为 →、↓、←，即每次顺时针旋转 90°；继续顺时针旋转 90° 得到向上箭头 ↑。'},
+
+{id:'A3', mod:'abs', diff:1,
+ text:'下列图形序列遵循交替规律，问号处应是？',
+ fig:() => figSeq([iShape(3,{fill:'solid'}), iSolidCircle(), iShape(3,{fill:'solid'}), iSolidCircle(), iShape(3,{fill:'solid'}), iQMark()],{gap:24}),
+ opts:[{fig:figShape(3,{fill:'solid'})},{fig:figShape(4,{fill:'solid',rot:45})},{fig:solidCircleFig()},{fig:figShape(5,{fill:'solid'})}],
+ ans:2, exp:'序列为「实心三角形、实心圆形」交替出现，第 6 位应为实心圆形。'},
+
+{id:'A4', mod:'abs', diff:2,
+ text:'下面四个图形中，有一个与其他三个不属于同一类。它是哪一个？',
+ fig:() => figSeq([iShape(4,{fill:'line',rot:45}), iRect(), iShape(5,{fill:'line'}), iShape(4,{fill:'line',rot:0})],{gap:24}),
+ opts:[{fig:figShape(4,{fill:'line',rot:45})},{fig:figRect()},{fig:figShape(5,{fill:'line'})},{fig:figShape(4,{fill:'line',rot:0})}],
+ ans:2, exp:'第 3 个图形（五边形）有 5 条边，其余三个（正方形、长方形、菱形）都是四边形。'},
+
+{id:'A5', mod:'abs', diff:3,
+ text:'3×3 矩阵中每行每列的图形与填充样式均不重复，问号处应是？',
+ fig:() => {
+   const solidTri = shapeInner(3,{fill:'solid',sw:2.4,r:32});
+   const hid = 'htx' + (++__gid);
+   const hatchTri = '<defs>' + hatchDef(hid) + '</defs>' + shapeInner(3,{fill:'hatch',sw:2.4,r:32,hatch:true});
+   const cells = [
+     shapeInner(0,{fill:'solid',sw:2.4,r:30}), shapeInner(3,{fill:'solid',sw:2.4,r:32}), shapeInner(4,{fill:'solid',sw:2.4,r:30,rot:45}),
+     shapeInner(3,{fill:'line',sw:2.8,r:32}), shapeInner(4,{fill:'line',sw:2.8,r:30,rot:45}), shapeInner(0,{fill:'line',sw:2.8,r:30}),
+     shapeInner(4,{fill:'hatch',sw:2.4,r:30,hatch:true,rot:45}), shapeInner(0,{fill:'hatch',sw:2.4,r:30,hatch:true}), null
+   ];
+   const cell = 104, pad = 8, n = 3, w = n*cell+pad*2;
+   let s = '<defs>' + hatchDef(hid) + '</defs>';
+   s += '<rect x="2" y="2" width="'+(w-4)+'" height="'+(w-4)+'" rx="14" fill="rgba(148,163,184,.04)" stroke="'+FC.dim+'" stroke-width="1.6"/>';
+   for(let i=0;i<=n;i++){
+     s += '<line x1="'+(pad+i*cell)+'" y1="'+pad+'" x2="'+(pad+i*cell)+'" y2="'+(w-pad)+'" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+     s += '<line x1="'+pad+'" y1="'+(pad+i*cell)+'" x2="'+(w-pad)+'" y2="'+(pad+i*cell)+'" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+   }
+   cells.forEach((c,i)=>{ if(c===null){
+     const r=Math.floor(i/n), col=i%n;
+     s += '<g transform="translate('+(pad+col*cell+2)+','+(pad+r*cell+2)+')"><rect x="14" y="14" width="76" height="76" rx="10" fill="none" stroke="'+FC.dim+'" stroke-width="2.4" stroke-dasharray="7 6"/><text x="52" y="65" text-anchor="middle" font-size="34" font-weight="700" fill="#8fa0c8">?</text></g>';
+   } else {
+     const r=Math.floor(i/n), col=i%n;
+     s += '<g transform="translate('+(pad+col*cell+2)+','+(pad+r*cell+2)+')">'+c+'</g>';
+   }});
+   return svgWrap(s, w, w, '');
+ },
+ opts:[
+  {fig:(()=>{const hid='hta'+(++__gid);return '<svg class="fig narrow" viewBox="0 0 100 100">'+hatchDef(hid)+shapeInner(3,{fill:'hatch',sw:2.6,r:32,hatch:true})+'</svg>';})()},
+  {fig:(()=>{const hid='htb'+(++__gid);return '<svg class="fig narrow" viewBox="0 0 100 100">'+hatchDef(hid)+shapeInner(4,{fill:'hatch',sw:2.6,r:30,hatch:true,rot:45})+'</svg>';})()},
+  {fig:figShape(3,{fill:'solid'})},
+  {fig:figShape(3,{fill:'line'})}
+ ],
+ ans:0, exp:'填充规律：每列的填充样式为「实心、空、斜纹」各一次，第三列缺斜纹；形状规律：每行每列的「圆、三角、方」各出现一次，第三行已有方和圆，缺三角形。两者共同确定答案为斜线填充的三角形。'},
+
+{id:'A6', mod:'abs', diff:2,
+ text:'点阵数量按规律递增，问号处应有多少个点？',
+ fig:() => figSeq([iDotCluster(1), iDotCluster(2), iDotCluster(4), iDotCluster(7), iDotCluster(11), iQMark()],{gap:20}),
+ opts:[{fig:figDotCluster(16)},{fig:figDotCluster(15)},{fig:figDotCluster(17)},{fig:figDotCluster(14)}],
+ ans:0, exp:'相邻两项的差依次为 1、2、3、4，下一个差应为 5，故 11 + 5 = 16 个点。'},
+
+{id:'A7', mod:'abs', diff:2,
+ text:'依照第一组图形的变化规律，第二组问号处应是？',
+ fig:() => figPairs([
+   [shapeInner(0,{fill:'solid',sw:2.6,r:30}), shapeInner(0,{fill:'line',sw:2.6,r:30})],
+   [shapeInner(4,{fill:'solid',sw:2.6,r:28}), iQMark()]
+ ]),
+ opts:[{fig:figShape(4,{fill:'line',sw:2.8,r:28})},{fig:figShape(4,{fill:'solid',sw:2.6,r:28})},{fig:figShape(0,{fill:'line',sw:2.6,r:30})},{fig:figShape(4,{fill:'hatch',hatch:true})}],
+ ans:0, exp:'第一组的规律是「填充由实心变为空心，形状保持不变」。第二组为实心正方形，按同一规律应变为空心正方形。'},
+
+{id:'A8', mod:'abs', diff:3,
+ text:'矩阵中的箭头按统一规律排列，问号处的箭头应指向？',
+ fig:() => {
+   const cells = [figArrowInner(0),figArrowInner(45),figArrowInner(90),figArrowInner(90),figArrowInner(135),figArrowInner(180),figArrowInner(180),figArrowInner(225),null];
+   const cell = 100, pad = 8, n = 3, w = n*cell+pad*2;
+   let s = '<rect x="2" y="2" width="'+(w-4)+'" height="'+(w-4)+'" rx="14" fill="rgba(148,163,184,.04)" stroke="'+FC.dim+'" stroke-width="1.6"/>';
+   for(let i=0;i<=n;i++){
+     s += '<line x1="'+(pad+i*cell)+'" y1="'+pad+'" x2="'+(pad+i*cell)+'" y2="'+(w-pad)+'" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+     s += '<line x1="'+pad+'" y1="'+(pad+i*cell)+'" x2="'+(w-pad)+'" y2="'+(pad+i*cell)+'" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+   }
+   cells.forEach((c,i)=>{ const r=Math.floor(i/n), col=i%n;
+     if(c===null){ s += '<g transform="translate('+(pad+col*cell+2)+','+(pad+r*cell+2)+')"><rect x="12" y="12" width="76" height="76" rx="10" fill="none" stroke="'+FC.dim+'" stroke-width="2.4" stroke-dasharray="7 6"/><text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#8fa0c8">?</text></g>'; }
+     else s += '<g transform="translate('+(pad+col*cell)+','+(pad+r*cell)+')">'+c+'</g>';
+   });
+   return svgWrap(s, w, w, '');
+ },
+ opts:[{fig:figArrow(45)},{fig:figArrow(-90)},{fig:figArrow(180)},{fig:figArrow(135)}],
+ ans:1,
+ exp:'每行箭头均逆时针旋转 45°：第一行 →、↗、↑；第二行 ↑、↖、←；第三行 ←、↙、?，故为 ↓（向下）。按列观察同样成立（自上而下每列逆时针旋转 90°）。'},
+
+{id:'A9', mod:'abs', diff:2,
+ text:'多边形的边数依次增加，问号处应是？',
+ fig:() => figSeq([iShape(3,{fill:'line'}), iShape(4,{fill:'line',rot:45}), iShape(5,{fill:'line'}), iShape(6,{fill:'line'}), iQMark()],{gap:20}),
+ opts:[{fig:figShape(8,{fill:'line'})},{fig:figShape(7,{fill:'line'})},{fig:figShape(4,{fill:'line',rot:45})},{fig:figShape(6,{fill:'line'})}],
+ ans:1, exp:'边数依次为 3、4、5、6，每次加 1，问号处应为七边形（7 条边）。八边形是常见的多一步错误。'},
+
+{id:'A10', mod:'abs', diff:3,
+ text:'前三个图形按同一复合规律变化（边数与颜色同时变化），第四个图形应是？',
+ fig:() => figSeq([
+   iShape(3,{fill:'solid',sw:2.4}),
+   iShape(4,{fill:'line',sw:2.8}),
+   iShape(5,{fill:'solid',sw:2.4}),
+   iQMark()],{gap:26}),
+ opts:[{fig:figShape(6,{fill:'solid',sw:2.4})},{fig:figShape(5,{fill:'line',sw:2.8})},{fig:figShape(6,{fill:'line',sw:2.8})},{fig:figShape(3,{fill:'solid',sw:2.4})}],
+ ans:2,
+ exp:'规律有两条同时作用：① 边数每次加 1（3→4→5→6）；② 颜色在实心与空心之间逐次切换（实→空→实→?）。故第四个图形应为空心的六边形。'}
+];
+
+function figArrowInner(deg){
+  const len = 26, cx = 50, cy = 50, col = FC.accent;
+  const a = deg * Math.PI / 180;
+  const tx = cx - len * Math.cos(a), ty = cy + len * Math.sin(a);
+  const hx = cx + len * Math.cos(a), hy = cy - len * Math.sin(a);
+  const wing = (da) => { const b = (deg + da) * Math.PI / 180;
+    return 'M' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + (hx + 11 * Math.cos(b)).toFixed(1) + ' ' + (hy - 11 * Math.sin(b)).toFixed(1); };
+  return '<g stroke="' + col + '" stroke-width="4.4" stroke-linecap="round" fill="none">' +
+    '<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '"/>' +
+    '<path d="' + wing(150) + '"/><path d="' + wing(-150) + '"/></g>';
+}
+
+/* ================= 模块 2 · 数字推理 ================= */
+const NUMF = (arr, q) => '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">' +
+  arr.map(v => '<span style="font-family:var(--mono);font-size:21px;font-weight:700;padding:9px 14px;border:1px solid var(--line2);border-radius:10px;background:rgba(148,163,184,.05)">' + v + '</span>').join('<span style="color:var(--tx3)">,</span>') +
+  (q === false ? '' : '<span style="font-family:var(--mono);font-size:21px;font-weight:700;padding:9px 14px;border:1px dashed var(--tx3);border-radius:10px;color:#8fa0c8">?</span>') + '</div>';
+const numFig = (arr) => () => NUMF(arr);
+const numOpts = (list) => list.map(v => ({t:String(v)}));
+
+QB.push(
+{id:'N1', mod:'num', diff:1, text:'找出数列规律，问号处应填？',
+ fig:numFig([2,4,6,8]), opts:numOpts([9,10,12,16]), ans:1,
+ exp:'偶数数列，每次加 2：2、4、6、8、10。'},
+{id:'N2', mod:'num', diff:1, text:'找出数列规律，问号处应填？',
+ fig:numFig([20,17,14,11]), opts:numOpts([9,7,8,6]), ans:2,
+ exp:'等差数列，每次减 3：20、17、14、11、8。'},
+{id:'N3', mod:'num', diff:1, text:'找出数列规律，问号处应填？',
+ fig:numFig([1,4,9,16]), opts:numOpts([20,24,36,25]), ans:3,
+ exp:'完全平方数列：1²、2²、3²、4²，下一项为 5² = 25。'},
+{id:'N4', mod:'num', diff:2, text:'找出数列规律，问号处应填？',
+ fig:numFig([3,6,12,24]), opts:numOpts([36,48,30,96]), ans:1,
+ exp:'等比数列，每项是前一项的 2 倍：24 × 2 = 48。36 是误用「加 12」的结果。'},
+{id:'N5', mod:'num', diff:2, text:'找出数列规律，问号处应填？',
+ fig:numFig([1,1,2,3,5,8]), opts:numOpts([11,13,12,21]), ans:1,
+ exp:'斐波那契型数列：从第三项起，每项等于前两项之和（3+5=8），故问号处为 5 + 8 = 13。'},
+{id:'N6', mod:'num', diff:2, text:'找出数列规律，问号处应填？',
+ fig:numFig([2,6,12,20,30]), opts:numOpts([40,36,42,44]), ans:2,
+ exp:'相邻差依次为 4、6、8、10，是连续偶数，下一个差为 12，故 30 + 12 = 42。'},
+{id:'N7', mod:'num', diff:2, text:'找出数列规律，问号处应填？',
+ fig:numFig([81,27,9,3]), opts:numOpts([0,2,1,6]), ans:2,
+ exp:'等比数列，每项是前一项除以 3：3 ÷ 3 = 1。'},
+{id:'N8', mod:'num', diff:3, text:'找出数列规律，问号处应填？',
+ fig:numFig([5,11,23,47]), opts:numOpts([94,96,93,95]), ans:3,
+ exp:'规律为「前项 × 2 + 1」：5×2+1=11，11×2+1=23，23×2+1=47，故 47×2+1=95。'},
+{id:'N9', mod:'num', diff:2, text:'已知 ● + ▲ = 10，且 ▲ = 4。那么 ● 代表多少？',
+ fig:() => '<div style="font-size:26px;letter-spacing:6px;text-align:center;font-weight:700">● + ▲ = 10&nbsp;&nbsp;&nbsp;&nbsp;▲ = 4</div>',
+ opts:numOpts([4,10,6,14]), ans:2,
+ exp:'由等式 ● + ▲ = 10 与 ▲ = 4，得 ● = 10 − 4 = 6。14 是误把两数相加的结果。'},
+{id:'N10', mod:'num', diff:3, text:'找出数列规律，问号处应填？',
+ fig:numFig([7,10,8,11,9,12]), opts:numOpts([13,10,7,15]), ans:1,
+ exp:'变化规律交替进行：+3、−2、+3、−2、+3，故下一步为 −2，即 12 − 2 = 10。'},
+{id:'N11', mod:'num', diff:3, text:'找出数列规律，问号处应填？',
+ fig:numFig([4,5,9,18,34]), opts:numOpts([58,60,59,63]), ans:2,
+ exp:'相邻差依次为 1、4、9、16，即 1²、2²、3²、4²，下一个差为 5² = 25，故 34 + 25 = 59。'}
+);
+/* ================= 模块 3 · 空间想象能力 ================= */
+const L_ORIG  = [[0,0],[1,0],[2,0],[2,1]];   /* 竖笔在左，底足向右 */
+const L_MIRR  = [[0,1],[1,1],[2,0],[2,1]];   /* 竖笔在右，底足向左（镜像） */
+const L_ROT   = [[0,0],[0,1],[1,1],[2,1]];   /* 顶横 + 右竖（旋转180°） */
+const L_VFLIP = [[0,0],[0,1],[1,0],[2,0]];   /* 顶横 + 左竖（上下翻转） */
+function figLMirrorStim(){
+  const cell = 30, pad = 10;
+  const w = 2 * cell + pad * 2 + 34, h = 3 * cell + pad * 2;
+  let s = '';
+  L_ORIG.forEach(c => {
+    s += '<rect x="' + (pad + c[1] * cell + 1.5) + '" y="' + (pad + c[0] * cell + 1.5) + '" width="' + (cell - 3) + '" height="' + (cell - 3) + '" rx="5" fill="' + FC.solid + '" stroke="' + FC.line + '" stroke-width="1.6" opacity=".92"/>';
+  });
+  const ax = pad + 2 * cell + 16;
+  s += '<line x1="' + ax + '" y1="' + (pad - 4) + '" x2="' + ax + '" y2="' + (h - pad + 4) + '" stroke="' + FC.warn + '" stroke-width="2.2" stroke-dasharray="8 6"/>';
+  s += '<text x="' + (ax + 8) + '" y="' + (pad + 14) + '" font-size="12" fill="' + FC.warn + '">镜像轴</text>';
+  return svgWrap(s, w, h, 'narrow');
+}
+QB.push(
+{id:'S1', mod:'spa', diff:1,
+ text:'黄色虚线为镜像轴。下列哪个选项是原图形关于该竖直轴的镜像？',
+ fig:() => figLMirrorStim(),
+ opts:[{fig:figCells(L_ORIG)},{fig:figCells(L_MIRR)},{fig:figCells(L_ROT)},{fig:figCells(L_VFLIP)}],
+ ans:1,
+ exp:'镜像即沿竖直轴左右翻转：原图竖笔在左、底足向右，镜像后竖笔应在右、底足向左。其余选项分别是原图、旋转 180° 与上下翻转的结果。'},
+
+{id:'S2', mod:'spa', diff:1,
+ text:'将图中箭头顺时针旋转 90°，它指向哪个方向？',
+ fig:() => figArrow(45),
+ opts:[{fig:figArrow(135)},{fig:figArrow(-45)},{fig:figArrow(225)},{fig:figArrow(45)}],
+ ans:1,
+ exp:'箭头原指向右上（↗）。顺时针旋转 90° 后指向右下（↘）。↖ 是逆时针 90° 的结果，↙ 是旋转 180° 的结果。'},
+
+{id:'S3', mod:'spa', diff:2,
+ text:'将下图整体顺时针旋转 90°，亮格将出现在哪个位置？',
+ fig:() => figGrid({n:3, hl:['0,0']}),
+ opts:[{fig:figGrid({n:3, hl:['0,1']})},{fig:figGrid({n:3, hl:['2,0']})},{fig:figGrid({n:3, hl:['0,0']})},{fig:figGrid({n:3, hl:['2,2']})}],
+ ans:0,
+ exp:'顺时针旋转 90° 时，四个角按「左上→右上→右下→左下→左上」移动。原亮格在左上角，旋转后应位于右上角。'},
+
+{id:'S4', mod:'spa', diff:2,
+ text:'一个正方体的外表面全部涂色后，被均匀切割成 27 个大小相同的小正方体（3×3×3）。恰好有一个面被涂色的小正方体有多少个？',
+ fig:() => figIso([{x:0,z:0,y:0}], {s:46}),
+ opts:numOpts([12,8,6,24]), ans:2,
+ exp:'恰好一面涂色的小正方位于每个面的中心：正方体有 6 个面，故为 6 个。其余分布：8 个角块三面涂色，12 个棱块两面涂色，1 个中心块零面涂色（6+8+12+1=27，可自检）。'},
+
+{id:'S5', mod:'spa', diff:2,
+ text:'将一张正方形纸沿竖直中线对折（左半折到右半上），在折后纸面的右上角打一个孔，然后将纸展开。孔的分布是下列哪种？',
+ fig:() => '<div style="text-align:center;color:var(--tx2);font-size:13px">（折痕为竖直中线，展开后如各选项所示）</div>',
+ opts:[
+   {fig:figPaper([[0.24,0.26],[0.24,0.74]], 'h')},
+   {fig:figPaper([[0.22,0.22],[0.78,0.22]], 'v')},
+   {fig:figPaper([[0.26,0.26],[0.74,0.74]], 'v')},
+   {fig:figPaper([[0.76,0.24]], 'v')}
+ ],
+ ans:1,
+ exp:'打孔穿透两层纸。展开后，右半边的孔位于原打孔处（右上），左半边的孔关于竖直折痕对称（左上），即两个孔关于竖直中线对称、同在上部。'},
+
+{id:'S6', mod:'spa', diff:3,
+ text:'下图是某正方体纸盒的展开图（虚线为折痕，各面标有符号）。折成正方体后，与「▲」相对的面上的符号是？',
+ fig:() => figNet(['★','●','▲','■','◆','♥']),
+ opts:numOpts(['●','■','◆','★']), ans:2,
+ exp:'展开图中四个连续的面围成一圈侧面：● 与 ■ 相对、▲ 与 ◆ 相对；上下的 ★ 与 ♥ 相对。故与 ▲ 相对的是 ◆。'},
+
+{id:'S7', mod:'spa', diff:3,
+ text:'下列立体图形由若干相同正方体堆叠而成（黄色箭头方向为正面观察方向）。它的主视图（从正面看）是哪一个？',
+ fig:() => figIso([
+   {x:0,z:0,y:0},{x:0,z:0,y:1},
+   {x:1,z:0,y:0},
+   {x:0,z:1,y:0},
+   {x:1,z:1,y:0},{x:1,z:1,y:1},{x:1,z:1,y:2}
+ ], {s:30}),
+ opts:[
+   {fig:figSilhouette([3,2])},{fig:figSilhouette([2,3])},
+   {fig:figSilhouette([1,3])},{fig:figSilhouette([2,1])}
+ ],
+ ans:1,
+ exp:'从正面看，每一列的高度取该列前后方向上的最大高度：左列 = max(2,1) = 2，右列 = max(1,3) = 3。故主视图为左 2 层、右 3 层。'},
+
+{id:'S8', mod:'spa', diff:2,
+ text:'2×2 拼图要求每行每列的图形都不重复。问号处应是？',
+ fig:() => {
+   const cell = 92, pad = 8, n = 2, w = n * cell + pad * 2;
+   let s = '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (w - 4) + '" rx="12" fill="rgba(148,163,184,.04)" stroke="' + FC.dim + '" stroke-width="1.6"/>';
+   s += '<line x1="' + (pad + cell) + '" y1="' + pad + '" x2="' + (pad + cell) + '" y2="' + (w - pad) + '" stroke="rgba(148,163,184,.2)" stroke-width="1"/>';
+   s += '<line x1="' + pad + '" y1="' + (pad + cell) + '" x2="' + (w - pad) + '" y2="' + (pad + cell) + '" stroke="rgba(148,163,184,.2)" stroke-width="1"/>';
+   const k = (cell - 8) / 100;
+   const put = (i, inner) => { const r = Math.floor(i / n), c = i % n;
+     return '<g transform="translate(' + (pad + c * cell + 4) + ',' + (pad + r * cell + 4) + ') scale(' + k + ')">' + inner + '</g>'; };
+   s += put(0, shapeInner(0, {fill:'line', sw:3, r:30}));
+   s += put(1, shapeInner(3, {fill:'line', sw:3, r:32}));
+   s += put(2, shapeInner(4, {fill:'line', sw:3, r:30, rot:45}));
+   s += '<g transform="translate(' + (pad + cell + 4) + ',' + (pad + cell + 4) + ') scale(' + k + ')"><rect x="14" y="14" width="72" height="72" rx="10" fill="none" stroke="' + FC.dim + '" stroke-width="2.6" stroke-dasharray="7 6"/><text x="50" y="62" text-anchor="middle" font-size="32" font-weight="700" fill="#8fa0c8">?</text></g>';
+   return svgWrap(s, w, w, 'narrow');
+ },
+ opts:[{fig:figShape(0,{fill:'line'})},{fig:figShape(3,{fill:'line'})},{fig:figShape(4,{fill:'line',rot:0})},{fig:figShape(4,{fill:'line',rot:45})}],
+ ans:2,
+ exp:'四种图形（圆、三角、方、菱形）在每行每列各出现一次。第二行已有正方形，第二列已有三角形，故问号处只能是菱形。'},
+
+{id:'S9', mod:'spa', diff:3,
+ text:'黄色虚线为镜像轴。将图中点阵沿水平虚线上下翻转后，得到下列哪个图形？',
+ fig:() => figGrid({n:3, dots:['0,0','0,1','2,2'], mid:'h'}),
+ opts:[
+   {fig:figGrid({n:3, dots:['0,2','0,1','2,0']})},
+   {fig:figGrid({n:3, dots:['2,2','2,1','0,0']})},
+   {fig:figGrid({n:3, dots:['2,0','2,1','0,2']})},
+   {fig:figGrid({n:3, dots:['0,0','0,1','2,2']})}
+ ],
+ ans:2,
+ exp:'沿水平轴翻转时，每个点上下互换：第一行的点移到第三行（列不变），第三行的点移到第一行。原 (上左,上中,下右) → 翻转后 (下左,下中,上右)。'}
+);
+
+/* ================= 模块 4 · 语言理解能力 ================= */
+QB.push(
+{id:'V1', mod:'ver', diff:1,
+ text:'苹果 对于 水果 相当于 （ ） 对于 动物',
+ opts:numOpts(['树木','老虎','石头','小草']), ans:1,
+ exp:'苹果是一种水果（种属关系）。同理，老虎是一种动物。树木、石头、小草都不是动物。'},
+{id:'V2', mod:'ver', diff:1,
+ text:'太阳 对于 白天 相当于 月亮 对于 （ ）',
+ opts:numOpts(['星星','天空','夜晚','云朵']), ans:2,
+ exp:'太阳是白天的显著天体标志，月亮是夜晚的显著天体标志，二者均为「天体 : 对应时段」的对应关系。'},
+{id:'V3', mod:'ver', diff:1,
+ text:'医生 对于 医院 相当于 教师 对于 （ ）',
+ opts:numOpts(['课本','学校','学生','粉笔']), ans:1,
+ exp:'医生在医院工作（职业 : 工作场所）。教师的工作场所是学校。学生是工作对象而非场所。'},
+{id:'V4', mod:'ver', diff:2,
+ text:'笔 对于 写字 相当于 刀 对于 （ ）',
+ opts:numOpts(['厨房','钢铁','切菜','锋利']), ans:2,
+ exp:'笔的功能是写字，刀的功能是切菜（工具 : 功能）。厨房是场所，钢铁是材料，锋利是属性。'},
+{id:'V5', mod:'ver', diff:2,
+ text:'勤奋 对于 （ ） 相当于 节约 对于 浪费',
+ opts:numOpts(['努力','懒惰','贪婪','节省']), ans:1,
+ exp:'节约与浪费是反义词；同理，勤奋的反义词是懒惰。努力是近义词，贪婪与节约不构成反义对应。'},
+{id:'V6', mod:'ver', diff:2,
+ text:'下列词语中，哪一个与其他三个不属于同一类别？',
+ opts:numOpts(['火车','汽车','钢琴','轮船']), ans:2,
+ exp:'火车、汽车、轮船都是交通工具；钢琴是乐器，与其他三项不同类。'},
+{id:'V7', mod:'ver', diff:2,
+ text:'蜜蜂 对于 蜂蜜 相当于 蜘蛛 对于 （ ）',
+ opts:numOpts(['昆虫','蛛网','苍蝇','蝴蝶']), ans:1,
+ exp:'蜜蜂的产出物是蜂蜜，蜘蛛的产出物是蛛网（生物 : 其制造物）。其余选项均为其他生物或类别名称。'},
+{id:'V8', mod:'ver', diff:3,
+ text:'安静 对于 喧哗 相当于 明亮 对于 （ ）',
+ opts:numOpts(['阳光','黑暗','灯泡','温暖']), ans:1,
+ exp:'安静与喧哗是反义词，明亮与黑暗是反义词。阳光、灯泡与明亮是事物关联而非反义；温暖是另一对反义关系中的词。'},
+{id:'V9', mod:'ver', diff:3,
+ text:'「只有努力，才能取得成功。」根据这句话，下列哪个选项在逻辑上一定成立？',
+ opts:numOpts([
+   '只要努力，就一定能取得成功',
+   '如果取得了成功，那么一定付出了努力',
+   '不努力，也有可能取得成功',
+   '没有取得成功，就一定没有努力'
+ ]),
+ ans:1,
+ exp:'「只有努力，才能成功」表示「努力」是「成功」的必要条件：成功 ⇒ 努力。B 项是原命题的同义转述。A 项把必要条件误当充分条件；C 项与原命题直接矛盾；D 项是否命题，不一定成立。'},
+{id:'V10', mod:'ver', diff:2,
+ text:'书页 对于 书 相当于 （ ） 对于 机器',
+ opts:numOpts(['工厂','零件','驾驶','树木']), ans:1,
+ exp:'书页是书的组成部分，零件是机器的组成部分（部分 : 整体）。树木与森林的关系是反向的，工厂是场所，驾驶是动作。'}
+);
+/* ================= 模块 5 · 工作记忆能力 =================
+   stimulus = {html, ms}：先限时呈现材料，呈现结束后才开始计时作答。 */
+QB.push(
+{id:'W1', mod:'mem', diff:1,
+ text:'请复述刚才呈现的数字序列（按原顺序）。',
+ stimulus:{html:stimHTML('5 8 2 1'), ms:4000},
+ opts:numOpts(['5812','5821','5281','8521']), ans:1,
+ exp:'原序列为 5、8、2、1，按原顺序复述即 5821。'},
+{id:'W2', mod:'mem', diff:1,
+ text:'将刚才呈现的三个符号的顺序完全颠倒，应为？',
+ stimulus:{html:stimHTML('● ▲ ■', 'symbols'), ms:4000},
+ opts:numOpts(['●▲■','■●▲','■▲●','▲■●']), ans:2,
+ exp:'原顺序 ●▲■，完全颠倒后为 ■▲●。'},
+{id:'W3', mod:'mem', diff:2,
+ text:'请复述刚才呈现的五位数字序列（按原顺序）。',
+ stimulus:{html:stimHTML('4 9 3 7 2'), ms:6000},
+ opts:numOpts(['49327','43972','49372','94372']), ans:2,
+ exp:'原序列为 4、9、3、7、2，按原顺序即 49372。'},
+{id:'W4', mod:'mem', diff:2,
+ text:'在刚才呈现的数字序列中，数字「7」出现了几次？',
+ stimulus:{html:stimHTML('7 3 7 9 7 2'), ms:7000},
+ opts:numOpts([2,3,4,5]), ans:1,
+ exp:'序列 7、3、7、9、7、2 中，「7」分别出现在第 1、3、5 位，共 3 次。'},
+{id:'W5', mod:'mem', diff:2,
+ text:'下列哪个选项与刚才呈现的符号顺序完全一致？',
+ stimulus:{html:stimHTML('△ ○ □ ☆', 'symbols'), ms:5000},
+ opts:numOpts(['☆□○△','○△□☆','△○☆□','△○□☆']), ans:3,
+ exp:'原顺序为 △、○、□、☆。选项一是完全颠倒，选项二交换了前两位，选项三交换了后两位，均不符合。'},
+{id:'W6', mod:'mem', diff:3,
+ text:'将刚才呈现的六位数字逆序排列（从最后一个到第一个读出），应为？',
+ stimulus:{html:stimHTML('8 2 5 9 1 4'), ms:7000},
+ opts:numOpts(['419258','491528','419528','419582']), ans:2,
+ exp:'原序列 8、2、5、9、1、4，逆序读出为 4、1、9、5、2、8，即 419528。'},
+{id:'W7', mod:'mem', diff:3,
+ text:'下列哪个选项与刚才呈现的符号序列完全一致？',
+ stimulus:{html:stimHTML('★ ● ▲ ◆ ■ △', 'symbols'), ms:6000},
+ opts:numOpts(['●★▲◆■△','★●◆▲■△','★●▲◆■△','★●▲◆△■']), ans:2,
+ exp:'原序列为 ★●▲◆■△。选项一交换了前两位，选项二交换了中间两位，选项三交换了后两位。'},
+{id:'W8', mod:'mem', diff:3,
+ text:'刚才呈现的方格中有哪些格子是亮起的？请选择与呈现完全一致的选项。',
+ stimulus:{html:'<div class="stim-wrap"><div class="stim-note">请 记 忆 · 陈 列 结 束 后 作 答</div>' + figGrid({n:3, hl:['0,0','0,1','1,0','2,2'], cell:52}) +
+   '<div class="stim-bar"><i id="stim-fill"></i></div><div class="stim-hint">请记住亮起格子的位置</div></div>', ms:5000},
+ opts:[
+   {fig:figGrid({n:3, hl:['0,2','0,1','1,2','2,0']})},
+   {fig:figGrid({n:3, hl:['2,2','2,1','1,2','0,0']})},
+   {fig:figGrid({n:3, hl:['0,0','0,1','1,0','2,2']})},
+   {fig:figGrid({n:3, hl:['2,0','2,1','1,0','0,2']})}
+ ],
+ ans:2,
+ exp:'呈现的亮格为：左上、上中、中左、右下。选项一是左右镜像，选项二旋转 180°，选项四是上下镜像，均与原图不同。'}
+);
+
+/* ================= 模块 6 · 认知灵活性 ================= */
+QB.push(
+{id:'C1', mod:'flex', diff:1,
+ text:'规则：圆形记 1，方形记 2，三角形记 3。序列「● ■ ▲ ●」对应的数字序列是？',
+ opts:numOpts(['1, 2, 3, 1','1, 1, 2, 3','3, 2, 1, 3','2, 2, 3, 1']), ans:0,
+ exp:'按规则逐个映射：●→1，■→2，▲→3，●→1，故为 1, 2, 3, 1。'},
+{id:'C2', mod:'flex', diff:1,
+ text:'数字序列：3、8、5、12、7、9。第一步：圈出所有奇数；第二步：把圈出的数中大于 5 的划掉。最后剩下哪些数？',
+ opts:numOpts(['3 和 5','3、5、7','3、5、7、9','5 和 9']), ans:0,
+ exp:'第一步圈出奇数：3、5、7、9；第二步划掉其中大于 5 的：7 和 9 被划掉，剩下 3 和 5。'},
+{id:'C3', mod:'flex', diff:2,
+ text:'请注意：回答这个字的「墨水颜色」，而不是它的字义。',
+ fig:() => '<div style="text-align:center;line-height:1"><span style="font-size:76px;font-weight:800;color:#60a5fa">黄</span></div>',
+ opts:numOpts(['黄色','蓝色','红色','绿色']), ans:1,
+ exp:'该字为「黄」，但墨水颜色是蓝色。抑制字义干扰、按题目要求报告颜色，正是认知灵活性（抑制控制）所考察的能力。'},
+{id:'C4', mod:'flex', diff:2,
+ text:'对图中四个图形执行两级排序：第一级按填充样式分组（实心在前、空心在后）；第二级在每个组内按边数从多到少排列。正确的整体顺序是？',
+ fig:() => figSortItems(),
+ opts:numOpts([
+   '实心五边形 → 实心三角形 → 空心六边形 → 空心四边形',
+   '实心五边形 → 实心三角形 → 空心四边形 → 空心六边形',
+   '实心三角形 → 实心五边形 → 空心六边形 → 空心四边形',
+   '空心六边形 → 空心四边形 → 实心五边形 → 实心三角形'
+ ]),
+ ans:0,
+ exp:'实心中：五边形(5边) 在三角形(3边) 前；空中：六边形(6边) 在四边形(4边) 前。故顺序为实五、实三、空六、空四。'},
+{id:'C5', mod:'flex', diff:2,
+ text:'前四个圆按「蓝、红」交替规律着色。从第 5 个圆开始，规律切换为「红、红、蓝、蓝」循环。请问第 5 个圆的颜色是？',
+ fig:() => figColorSeq(['#38bdf8','#f87171','#38bdf8','#f87171','q'], 4),
+ opts:numOpts(['蓝色','红色','紫色','黄色']), ans:1,
+ exp:'若沿用旧规律，第 5 个（奇数位）应为蓝色；但规则已切换为新规律「红红蓝蓝」，其第 1 个位置是红色，故第 5 个圆为红色。'},
+{id:'C6', mod:'flex', diff:3,
+ text:'图中包含若干三角形、正方形和圆形。规则：先数出三角形的个数 N；若 N 为偶数，结果 = N − 2；若 N 为奇数，结果 = N + 1。最终结果是？',
+ fig:() => figScatter(),
+ opts:numOpts([4,6,5,7]), ans:1,
+ exp:'图中共有 5 个三角形（注意不要漏数或误数正方形、圆形）。5 为奇数，故结果 = 5 + 1 = 6。'},
+{id:'C7', mod:'flex', diff:3,
+ text:'观察变换规则：1→2，2→4，3→6。现在规则切换为「加上 3」。那么按新规则，5→？',
+ opts:numOpts([10,8,7,6]), ans:1,
+ exp:'旧规则为 ×2（会得到 10），但题目明确规则已切换为「加 3」，故 5 + 3 = 8。选 10 说明未能完成规则切换。'},
+{id:'C8', mod:'flex', diff:3,
+ text:'规则 A：奇数位放 ●，偶数位放 ▲。从第 5 位起规则切换为规则 B：奇数位放 ▲，偶数位放 ●。第 5、6、7、8 位依次是？',
+ opts:numOpts(['●▲●▲','▲●▲●','▲▲●●','●●▲▲']), ans:1,
+ exp:'第 5~8 位均适用规则 B：5(奇)→▲，6(偶)→●，7(奇)→▲，8(偶)→●，即 ▲●▲●。'},
+{id:'C9', mod:'flex', diff:3,
+ text:'图中有四个图形。第一步：选出所有「含有曲线」的图形；第二步：对第一步选出的图形，按「是否轴对称」再分为两组。第二次分组的正确结果是？',
+ fig:() => figClassify(),
+ opts:numOpts([
+   '{圆形、S形} 一组，{三角形、正方形} 一组',
+   '{圆形} 一组，{S形} 一组',
+   '{圆形、三角形} 一组，{S形、正方形} 一组',
+   '{S形} 一组，{圆形、三角形} 一组'
+ ]),
+ ans:1,
+ exp:'第一步选出含曲线的图形：圆形与 S 形。第二步按轴对称性分组：圆形是轴对称图形，S 形不是（它只有中心对称），故分为 {圆形} 与 {S形} 两组。'}
+);
+
+/* ---------------- [4] 答案数据库与自动校验 ----------------
+   ANSWER_KEY 为独立维护的答案索引表，与题库 ans 字段交叉校验；
+   validateBank() 在启动时运行，任何不一致都会在控制台报警并提示。 */
+const ANSWER_KEY = {
+  A1:0, A2:0, A3:2, A4:2, A5:0, A6:0, A7:0, A8:1, A9:1, A10:2,
+  N1:1, N2:2, N3:3, N4:1, N5:1, N6:2, N7:2, N8:3, N9:2, N10:1, N11:2,
+  S1:1, S2:1, S3:0, S4:2, S5:1, S6:2, S7:1, S8:2, S9:2,
+  V1:1, V2:2, V3:1, V4:2, V5:1, V6:2, V7:1, V8:1, V9:1, V10:1,
+  W1:1, W2:2, W3:2, W4:1, W5:3, W6:2, W7:2, W8:2,
+  C1:0, C2:0, C3:1, C4:0, C5:1, C6:1, C7:1, C8:1, C9:1
+};
+const EXAMPLE_Q = {
+  id:'EX', text:'示例：观察序列规律，问号处应是？',
+  fig:() => figSeq([iShape(3,{fill:'solid'}), iShape(4,{fill:'line',rot:45}), iShape(3,{fill:'solid'}), iShape(4,{fill:'line',rot:45}), iShape(3,{fill:'solid'}), iQMark()],{gap:20}),
+  opts:[{fig:figShape(3,{fill:'solid'})},{fig:figShape(4,{fill:'line',rot:45})},{fig:figShape(5,{fill:'line'})},{fig:dotCircle(1)}],
+  ans:1,
+  exp:'序列为「三角形、正方形」交替出现，问号处（第 6 位）应为正方形。正式测试中不会出现示例题，且作答后不会立即公布答案。'
+};
+function optFig(o){ return typeof o.fig === 'function' ? o.fig() : o.fig; }
+function normOptKey(o){
+  if(o.t !== undefined) return 't:' + o.t;
+  try{
+    let s = String(optFig(o));
+    s = s.replace(/id="[^"]*"/g, '').replace(/url\(#ht[^)]*\)/g, 'url(#)');
+    return 'f:' + s;
+  }catch(e){ return 'f:err'; }
+}
+function validateBank(){
+  const errs = [];
+  const seen = {};
+  const modCount = {};
+  QB.forEach((q, i) => {
+    const tag = 'Q#' + i + '(' + (q.id || '?') + ')';
+    if(seen[q.id]) errs.push(tag + ': 题目 id 重复');
+    seen[q.id] = true;
+    if(!MODULES.some(m => m.id === q.mod)) errs.push(tag + ': 模块不存在');
+    modCount[q.mod] = (modCount[q.mod] || 0) + 1;
+    if(!(q.diff >= 1 && q.diff <= 3)) errs.push(tag + ': 难度标记异常');
+    if(!Array.isArray(q.opts) || q.opts.length !== 4) errs.push(tag + ': 选项数量应为 4');
+    if(!(q.ans >= 0 && q.ans < (q.opts || []).length)) errs.push(tag + ': 答案索引越界');
+    if(!q.exp || q.exp.length < 8) errs.push(tag + ': 缺少解析');
+    const keys = (q.opts || []).map(normOptKey);
+    if(new Set(keys).size !== keys.length) errs.push(tag + ': 存在重复选项');
+    if(q.mod === 'mem' && !q.stimulus) errs.push(tag + ': 记忆题缺少刺激材料');
+    if(q.stimulus && !(q.stimulus.ms > 0)) errs.push(tag + ': 刺激时长异常');
+    if(ANSWER_KEY[q.id] !== q.ans) errs.push(tag + ': 答案数据库与题库不一致');
+  });
+  MODULES.forEach(m => {
+    if((modCount[m.id] || 0) !== m.count) errs.push('模块 ' + m.id + ': 题数 ' + (modCount[m.id] || 0) + ' ≠ 声明 ' + m.count);
+  });
+  if(QB.length !== 57) errs.push('总题数 ' + QB.length + ' ≠ 57');
+  Object.keys(ANSWER_KEY).forEach(k => { if(!seen[k]) errs.push('答案数据库含无效条目 ' + k); });
+  return errs;
+}
+/* ---------------- [5] 会话状态与持久化 ---------------- */
+const W_DIFF = {1:1, 2:1.5, 3:2};        /* 难度权重：易 1.0 / 中 1.5 / 难 2.0 */
+const L_LIMIT = {1:40, 2:60, 3:80};      /* 每题限时（秒） */
+const T_TYP = {1:18, 2:30, 3:45};        /* 典型完成用时（秒），速度指标基准 */
+const LS_SESS = 'cm.session.v1', LS_HIST = 'cm.history.v1', LS_STATS = 'cm.stats.v1';
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const MOD_RANGE = {};
+(function(){ let i = 0; MODULES.forEach(m => { MOD_RANGE[m.id] = {start:i, end:i + m.count}; i += m.count; }); })();
+
+let S = null;                 /* 当前会话 */
+let curScreen = 'home';
+let tickLast = 0, tickH = 0, stimEndsAt = 0, stimPhase = false, autoAdvH = 0;
+
+function newSession(){
+  const seed = (Math.random() * 2147483647) | 0;
+  const rnd = mulberry32(seed);
+  const orders = {};
+  QB.forEach((q, i) => { orders[i] = shuffleSeeded([0, 1, 2, 3], rnd); });
+  return {seed, orders, idx:0, rec:{}, startedAt:Date.now(), finished:false};
+}
+function recOf(i){
+  if(!S.rec[i]) S.rec[i] = {choice:null, t:0, locked:false, to:false, re:false};
+  return S.rec[i];
+}
+function saveS(){ if(S) store.set(LS_SESS, S); }
+function limitMs(q){ return L_LIMIT[q.diff] * 1000; }
+function needStimulus(q, i){
+  const r = recOf(i);
+  return !!q.stimulus && !r.re && r.choice === null && !r.locked;
+}
+
+/* ---------------- [6] 测试引擎 ---------------- */
+function showScreen(name){
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#scr-' + name).classList.add('active');
+  curScreen = name;
+  if(name === 'test'){ tickLast = Date.now(); if(!tickH) tickH = setInterval(tick, 250); }
+  window.scrollTo(0, 0);
+}
+function tick(){
+  const now = Date.now(); const dt = now - tickLast; tickLast = now;
+  if(curScreen !== 'test' || !S) return;
+  const q = QB[S.idx], r = recOf(S.idx);
+  if(stimPhase){
+    const rem = stimEndsAt - now;
+    const fill = $('#stim-fill');
+    if(fill) fill.style.width = clamp(rem / q.stimulus.ms * 100, 0, 100) + '%';
+    $('#tb-time-txt').textContent = '记忆';
+    if(rem <= 0){ stimPhase = false; r.re = true; saveS(); renderQuestion(false); }
+    return;
+  }
+  if(!r.locked){
+    r.t += dt;
+    if(r.t >= limitMs(q)){
+      r.t = limitMs(q); r.locked = true;
+      if(r.choice === null) r.to = true;
+      saveS(); renderQuestion(false);
+      toast(r.to ? '本题限时已用完，已锁定并计入超时' : '本题限时已用完，答案已锁定');
+      clearTimeout(autoAdvH);
+      autoAdvH = setTimeout(() => { if(curScreen === 'test' && S && recOf(S.idx).locked) goNext(true); }, 1200);
+    }
+  }
+  updateTimerUI();
+}
+function updateTimerUI(){
+  const el = $('#tb-time'), tx = $('#tb-time-txt');
+  if(!S){ tx.textContent = '--:--'; return; }
+  const q = QB[S.idx], r = recOf(S.idx);
+  if(stimPhase){ el.classList.remove('warn', 'danger'); tx.textContent = '记忆'; return; }
+  if(r.locked){ el.classList.remove('warn', 'danger'); tx.textContent = '00:00'; return; }
+  const rem = Math.max(0, limitMs(q) - r.t);
+  tx.textContent = fmtMs(rem);
+  el.classList.toggle('warn', rem <= 10000 && rem > 5000);
+  el.classList.toggle('danger', rem <= 5000);
+}
+function renderSegs(){
+  const el = $('#tb-segs');
+  if(!el.childElementCount){
+    MODULES.forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'seg'; d.style.flexGrow = m.count; d.innerHTML = '<i></i>';
+      el.appendChild(d);
+    });
+  }
+  const curMod = S && QB[S.idx] ? QB[S.idx].mod : null;
+  Array.from(el.children).forEach((d, mi) => {
+    const m = MODULES[mi], range = MOD_RANGE[m.id];
+    let done = 0;
+    for(let k = range.start; k < range.end; k++){
+      const r = S && S.rec[k];
+      if(r && (r.choice !== null || r.locked)) done++;
+    }
+    d.querySelector('i').style.width = (done / m.count * 100) + '%';
+    d.classList.toggle('cur', m.id === curMod);
+  });
+}
+function renderQuestion(anim){
+  if(anim === undefined) anim = true;
+  const i = S.idx, q = QB[i], r = recOf(i);
+  const mi = MODULES.findIndex(m => m.id === q.mod);
+  $('#tb-idx').textContent = '模块 ' + (mi + 1) + ' / 6';
+  $('#tb-name').textContent = MODULES[mi].name;
+  $('#tb-count').textContent = '第 ' + (i + 1) + ' / ' + QB.length + ' 题';
+  renderSegs();
+  stimPhase = needStimulus(q, i);
+  if(stimPhase) stimEndsAt = Date.now() + q.stimulus.ms;
+  let h = '<div class="qtop"><span class="qno">QUESTION ' + (i + 1) + ' / ' + QB.length + '</span></div>';
+  h += '<div class="qtext">' + esc(q.text) + '</div>';
+  if(stimPhase){
+    h += q.stimulus.html;
+  } else {
+    if(q.fig) h += '<div class="qfig">' + q.fig() + '</div>';
+    h += '<div class="opts">';
+    S.orders[i].forEach((origIdx, slot) => {
+      const o = q.opts[origIdx];
+      const sel = r.choice === origIdx;
+      h += '<button class="opt' + (sel ? ' sel' : '') + (r.locked ? ' locked' : '') + '" data-slot="' + slot + '"' + (r.locked ? ' disabled' : '') + '>' +
+           '<span class="key">' + 'ABCD'[slot] + '</span>' +
+           '<span class="opt-body' + (o.t !== undefined ? ' left' : '') + '">' +
+           (o.t !== undefined ? esc(o.t) : optFig(o)) + '</span></button>';
+    });
+    h += '</div>';
+    if(r.to) h += '<div class="locked-note">⏱ 本题限时已用完，未作答，已计为超时。</div>';
+    else if(r.locked) h += '<div class="locked-note">🔒 本题限时已用完，答案已锁定，不可再修改。</div>';
+    else if(r.choice !== null) h += '<div class="review-note">✓ 已记录你的选择，提交前仍可修改。</div>';
+    else if(q.mod === 'mem') h += '<div class="review-note">记忆材料已重新呈现完毕，请作答。</div>';
+  }
+  const card = $('#qcard');
+  card.innerHTML = h;
+  if(anim){ card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap'); }
+  $$('.opt', card).forEach(b => b.addEventListener('click', () => selectSlot(+b.dataset.slot)));
+  updateNav(); updateTimerUI();
+}
+function selectSlot(slot){
+  if(!S || stimPhase) return;
+  const i = S.idx, r = recOf(i);
+  if(r.locked) return;
+  r.choice = S.orders[i][slot];
+  saveS();
+  renderQuestion(false);
+}
+function updateNav(){
+  const i = S.idx;
+  $('#btn-prev').disabled = (i === 0) || stimPhase;
+  const nb = $('#btn-next');
+  nb.textContent = (i === QB.length - 1) ? '提交测评 ✓' : '下一题 →';
+  nb.disabled = stimPhase;
+}
+function goNext(auto){
+  if(!S) return;
+  if(stimPhase){ toast('请等待记忆材料呈现完毕'); return; }
+  if(S.idx < QB.length - 1){
+    S.idx++; saveS(); renderQuestion(true);
+  } else if(!auto){
+    trySubmit();
+  }
+}
+function goPrev(){
+  if(!S || stimPhase) return;
+  if(S.idx > 0){ S.idx--; saveS(); renderQuestion(true); }
+}
+async function trySubmit(){
+  if(!S) return;
+  let un = 0;
+  QB.forEach((q, i) => { const r = S.rec[i]; if(!r || r.choice === null) un++; });
+  if(un > 0){
+    const ok = await showConfirm('还有 ' + un + ' 题未作答。\n未作答题目将计为错误，确定要提交吗？', '仍然提交');
+    if(!ok) return;
+  }
+  finishTest();
+}
+function finishTest(){
+  const report = computeReport(S);
+  const hist = store.get(LS_HIST) || [];
+  hist.unshift({id:report.ts, ts:report.ts, report});
+  while(hist.length > 20) hist.pop();
+  store.set(LS_HIST, hist);
+  const stats = store.get(LS_STATS) || {};
+  report.perQ.forEach(p => {
+    if(!stats[p.id]) stats[p.id] = {seen:0, correct:0};
+    stats[p.id].seen++; if(p.correct) stats[p.id].correct++;
+  });
+  store.set(LS_STATS, stats);
+  store.del(LS_SESS);
+  S = null; stimPhase = false;
+  renderReport(report);
+  showScreen('report');
+}
+
+/* ---------------- 首页 / 示例 / 历史 ---------------- */
+function renderHome(){
+  $('#mod-grid').innerHTML = MODULES.map(m =>
+    '<div class="mod-card"><div class="mod-ic">' + m.icon + '</div>' +
+    '<div class="mod-name">' + m.name + '</div>' +
+    '<div class="mod-meta">' + m.count + ' 题 · 难度递进</div>' +
+    '<div class="mod-desc">' + m.desc + '</div></div>').join('');
+  const hist = store.get(LS_HIST) || [];
+  const hc = $('#hist-card');
+  if(hist.length){
+    hc.style.display = '';
+    $('#hist-list').innerHTML = hist.slice(0, 5).map(h => histRowHtml(h)).join('');
+    bindHistButtons($('#hist-list'));
+  } else hc.style.display = 'none';
+  renderResumeBanner();
+}
+function renderResumeBanner(){
+  const saved = store.get(LS_SESS);
+  const slot = $('#resume-slot');
+  if(saved && !saved.finished && saved.rec && Object.keys(saved.rec).length){
+    const done = Object.values(saved.rec).filter(r => r.choice !== null || r.locked).length;
+    slot.innerHTML = '<div class="resume-banner"><div class="rb-txt">⏳ 检测到未完成的测评：已处理 <b>' + done + ' / ' + QB.length +
+      '</b> 题（开始于 ' + fmtDate(saved.startedAt) + '）。可继续上次进度，或放弃并重新开始。</div>' +
+      '<div style="display:flex;gap:10px"><button class="btn primary small" id="btn-resume">继续测评</button>' +
+      '<button class="btn danger-ghost small" id="btn-drop">放弃</button></div></div>';
+    $('#btn-resume').addEventListener('click', () => {
+      S = saved; showScreen('test'); renderQuestion(false);
+      toast('已恢复进度，继续加油');
+    });
+    $('#btn-drop').addEventListener('click', async () => {
+      if(await showConfirm('确定放弃未完成的测评吗？此操作不可恢复。', '放弃', true)){ store.del(LS_SESS); renderHome(); toast('已放弃上次测评'); }
+    });
+  } else slot.innerHTML = '';
+}
+function histRowHtml(h){
+  const rep = h.report;
+  const iq = rep.iq ? (rep.iq.lo + ' – ' + rep.iq.hi) : '未生成';
+  return '<div class="hist-item"><div><div class="hist-date">' + fmtDate(h.ts) + '</div>' +
+    '<div class="hist-iq">综合 ' + rep.overall + ' 分 · ' + rep.band + ' · 用时 ' + fmtMs(rep.durMs) + '</div></div>' +
+    '<div style="display:flex;gap:8px;align-items:center"><span class="hist-iq">IQ 参照 ' + iq + '</span>' +
+    '<button class="btn ghost small" data-view="' + h.id + '">查看报告</button>' +
+    '<button class="btn danger-ghost small" data-del="' + h.id + '">删除</button></div></div>';
+}
+function bindHistButtons(root){
+  $$('[data-view]', root).forEach(b => b.addEventListener('click', () => {
+    const h = (store.get(LS_HIST) || []).find(x => String(x.id) === b.dataset.view);
+    if(h){ renderReport(h.report); showScreen('report'); }
+  }));
+  $$('[data-del]', root).forEach(b => b.addEventListener('click', async () => {
+    if(!await showConfirm('确定删除这条历史报告吗？', '删除', true)) return;
+    const hist = (store.get(LS_HIST) || []).filter(x => String(x.id) !== b.dataset.del);
+    store.set(LS_HIST, hist);
+    renderHome(); renderHistFull();
+  }));
+}
+function renderHistFull(){
+  const hist = store.get(LS_HIST) || [];
+  const el = $('#hist-list-full');
+  el.innerHTML = hist.length ? hist.map(h => histRowHtml(h)).join('') : '<div class="empty-note">暂无历史报告，完成一次测评后将显示在这里。</div>';
+  bindHistButtons(el);
+}
+let exAnswered = false;
+function renderExample(){
+  exAnswered = false;
+  const card = $('#ex-card');
+  let h = '<div class="qtop"><span class="qno">EXAMPLE</span></div><div class="qtext">' + EXAMPLE_Q.text + '</div>' +
+    '<div class="qfig">' + EXAMPLE_Q.fig() + '</div><div class="opts">';
+  EXAMPLE_Q.opts.forEach((o, i) => {
+    h += '<button class="opt" data-i="' + i + '"><span class="key">' + 'ABCD'[i] + '</span><span class="opt-body">' +
+      (o.t !== undefined ? esc(o.t) : optFig(o)) + '</span></button>';
+  });
+  h += '</div><div class="ex-feedback" id="ex-fb"></div>';
+  card.innerHTML = h;
+  $$('.opt', card).forEach(b => b.addEventListener('click', () => {
+    if(exAnswered) return;
+    exAnswered = true;
+    const pick = +b.dataset.i, ok = pick === EXAMPLE_Q.ans;
+    $$('.opt', card).forEach((x, i) => {
+      x.classList.add('locked');
+      if(i === EXAMPLE_Q.ans) x.style.borderColor = 'rgba(52,211,153,.7)';
+    });
+    const fb = $('#ex-fb');
+    fb.className = 'ex-feedback show ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = (ok ? '✓ 回答正确。' : '✗ 这次没有选对。') + ' ' + EXAMPLE_Q.exp +
+      '<div style="margin-top:8px" class="muted">正式测试中不会给出此类即时反馈。</div>';
+  }));
+}
+
+/* ---------------- 全局事件 ---------------- */
+function wireGlobal(){
+  $('#btn-start').addEventListener('click', () => { renderExample(); showScreen('example'); });
+  $('#btn-ex-back').addEventListener('click', () => { renderHome(); showScreen('home'); });
+  $('#btn-ex-go').addEventListener('click', () => {
+    S = newSession(); saveS(); showScreen('test'); renderQuestion(true);
+  });
+  $('#btn-history').addEventListener('click', () => { renderHistFull(); showScreen('history'); });
+  $('#btn-hist-back').addEventListener('click', () => { renderHome(); showScreen('home'); });
+  $('#btn-prev').addEventListener('click', goPrev);
+  $('#btn-next').addEventListener('click', () => goNext(false));
+  $('#btn-save-exit').addEventListener('click', () => {
+    saveS(); renderHome(); showScreen('home'); toast('进度已保存，可随时从首页继续');
+  });
+  $('#btn-retake').addEventListener('click', async () => {
+    if(await showConfirm('将重新开始一次全新测试（旧报告仍保留在历史中），继续吗？', '重新开始')){
+      S = newSession(); saveS(); showScreen('test'); renderQuestion(true);
+    }
+  });
+  $('#btn-rep-home').addEventListener('click', () => { renderHome(); showScreen('home'); });
+  $('#btn-print').addEventListener('click', () => window.print());
+  $('#lnk-selftest').addEventListener('click', runSelfTest);
+  $('#btn-st-close').addEventListener('click', () => $('#st-overlay').classList.remove('show'));
+  document.addEventListener('keydown', e => {
+    if(curScreen !== 'test' || !S || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(k.length === 1 && 'abcd'.indexOf(k) >= 0) selectSlot('abcd'.indexOf(k));
+    else if(k.length === 1 && '1234'.indexOf(k) >= 0) selectSlot(+k - 1);
+    else if(e.key === 'ArrowRight') goNext(false);
+    else if(e.key === 'ArrowLeft') goPrev();
+    else if(e.key === 'Enter'){ if(S.idx === QB.length - 1) trySubmit(); else goNext(false); }
+  });
+}
+/* ---------------- [7] 评分算法 ----------------
+   设计原则：
+   1) 维度得分 = Σ(难度权重 × 是否答对) / Σ(难度权重) × 100，难题权重更高；
+   2) 速度单独计量，不并入准确性得分，避免"快而粗"或"慢而细"被掩盖；
+   3) IQ 估算仅为探索性线性映射，明确标注非标准化及其局限；
+   4) 全部公式确定，同一答题记录在任何场次得到完全一致的结果。 */
+function computeReport(sess){
+  const perQ = QB.map((q, i) => {
+    const r = sess.rec[i] || {choice:null, t:0, locked:false, to:false};
+    return {id:q.id, mod:q.mod, diff:q.diff, correct:r.choice === q.ans,
+            t:r.t, to:(r.locked && r.choice === null), answered:r.choice !== null};
+  });
+  const dims = MODULES.map(m => {
+    const items = perQ.filter(p => p.mod === m.id);
+    let earned = 0, total = 0, correct = 0, tsum = 0;
+    items.forEach(p => { total += W_DIFF[p.diff]; if(p.correct){ earned += W_DIFF[p.diff]; correct++; } tsum += p.t; });
+    return {id:m.id, name:m.name, short:m.short,
+      score: total ? Math.round(earned / total * 100) : 0,
+      correct, n:items.length, avgT: items.length ? tsum / items.length : 0};
+  });
+  let allEarned = 0, allTotal = 0, right = 0;
+  perQ.forEach(p => { allTotal += W_DIFF[p.diff]; if(p.correct){ allEarned += W_DIFF[p.diff]; right++; } });
+  const overall = Math.round(allEarned / allTotal * 100);
+  const diffAcc = {};
+  [1,2,3].forEach(d => {
+    const its = perQ.filter(p => p.diff === d);
+    diffAcc[d] = {c:its.filter(p => p.correct).length, n:its.length};
+  });
+  const answeredItems = perQ.filter(p => p.answered);
+  let ssum = 0;
+  answeredItems.forEach(p => { ssum += clamp(T_TYP[p.diff] * 1000 / Math.max(p.t, 1500), 0, 2); });
+  const speedIdx = answeredItems.length ? ssum / answeredItems.length : 0;
+  const speedBand = speedIdx >= 1.35 ? '很快' : speedIdx >= 1.05 ? '较快' :
+                    speedIdx >= 0.75 ? '正常' : speedIdx >= 0.5 ? '偏慢' : '很慢';
+  let quick = 0, slowWrong = 0, timeout = 0;
+  perQ.forEach(p => {
+    if(p.correct) return;
+    if(p.to) timeout++;
+    else if(p.t < T_TYP[p.diff] * 400) quick++;
+    else slowWrong++;
+  });
+  let durMs = 0;
+  perQ.forEach((p, i) => { durMs += p.t; if(QB[i].stimulus) durMs += QB[i].stimulus.ms; });
+  const touched = perQ.filter(p => p.answered || p.to).length;
+  const answeredFrac = touched / perQ.length;
+  let iq = null;
+  if(answeredFrac >= 0.6 && overall >= 28){
+    const est = clamp(Math.round(100 + (overall - 60)), 55, 140);
+    const hw = 8 + Math.round(Math.abs(est - 100) * 0.15);
+    iq = {est, lo:est - hw, hi:est + hw};
+  }
+  const band = overall >= 85 ? '非常突出' : overall >= 70 ? '优秀' : overall >= 55 ? '良好' : overall >= 40 ? '中等' : '待提升';
+  return {ts:Date.now(), durMs, overall, band, dims, diffAcc, speedIdx, speedBand, iq,
+    errors:{right, quick, slowWrong, timeout}, perQ,
+    counts:{total:QB.length, answered:answeredItems.length, touched}};
+}
+
+/* ---------------- [8] 报告生成 ---------------- */
+const DIM_COMMENT = {
+  abs:{strong:'对图形模式与规则的敏感度较好，能够识别形状、填充与位置关系的变化并进行归纳外推。',
+       weak:'图形规律的归纳仍有提升空间。建议小规模、多次地练习矩阵推理与序列补全题，重点练习总结"变化维度"（形状 / 数量 / 位置 / 填充）。'},
+  num:{strong:'对数量关系有较好的直觉，能快速识别等差、等比及复合变化规律。',
+       weak:'数列规律的归纳仍有提升空间。建议养成"先作差、再作比"的习惯，逐层检验差值、差值的差值与倍数关系。'},
+  spa:{strong:'心理旋转与空间分解能力表现较好，能较稳定地完成旋转、镜像与展开类变换。',
+       weak:'建议借助实物（折纸、剪纸、积木）辅助理解旋转与镜像，再逐步过渡到纯心理操作；每次做完在脑中重演变换过程。'},
+  ver:{strong:'词语关系把握准确，类比与分类任务的逻辑辨析清晰。',
+       weak:'建议加强词语关系类型的辨析训练（种属 / 功能 / 反义 / 部分整体），先明确关系类型，再比对选项。'},
+  mem:{strong:'信息的保持与心理操作能力较好，记忆广度与逆序任务表现稳定。',
+       weak:'工作记忆可以系统训练：分块记忆（把数字按意义分组）、倒背回忆，以及"边记边数"的双重任务练习。'},
+  flex:{strong:'规则切换较为敏捷，能有效抑制惯性反应的干扰。',
+       weak:'建议练习"规则切换"类任务：行动前先口头确认当前规则，完成后复盘规则是否发生了变化。'}
+};
+const SUGGEST = {
+  abs:'每天练习 3–5 道矩阵推理或序列补全题，一次只专注一个"变化维度"；做完后对照解析复盘判断依据，而非只对答案。',
+  num:'练习为数列推导通项，培养"先作差、再作比"的直觉；也可通过 24 点等数字游戏训练数感。',
+  spa:'用折纸打孔、积木堆叠、七巧板做实物辅助；完成题目后在脑中重演折叠或旋转过程；三维解谜游戏也有效。',
+  ver:'广泛阅读并关注词语的精确含义；每天做少量类比推理练习，先用一句话定义两端关系，再选择选项。',
+  mem:'系统练习 N-back 训练（每天 10–15 分钟）与数字广度顺背 / 倒背；在日常生活中刻意练习"边持信息边操作"。',
+  flex:'尝试 Stroop 任务（说墨水颜色而非朗读字义）、规则切换卡牌游戏与多任务练习；关键是在"规则切换点"保持觉察。'
+};
+function radarSVG(dims){
+  const cx = 200, cy = 155, R = 105, n = 6;
+  const ang = i => (-90 + i * 360 / n) * Math.PI / 180;
+  let s = '';
+  [20,40,60,80,100].forEach(v => {
+    const pts = [];
+    for(let i = 0; i < n; i++){ const a = ang(i), r = R * v / 100;
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+    s += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="1"/>';
+  });
+  for(let i = 0; i < n; i++){ const a = ang(i);
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + R * Math.cos(a)).toFixed(1) + '" y2="' + (cy + R * Math.sin(a)).toFixed(1) + '" stroke="rgba(148,163,184,.13)"/>'; }
+  const pts = [];
+  dims.forEach((d, i) => { const a = ang(i), r = R * clamp(d.score, 0, 100) / 100;
+    pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); });
+  s += '<polygon points="' + pts.join(' ') + '" fill="rgba(109,127,248,.26)" stroke="#818cf8" stroke-width="2.4" stroke-linejoin="round"/>';
+  dims.forEach((d, i) => { const a = ang(i), r = R * clamp(d.score, 0, 100) / 100;
+    s += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="3.4" fill="#a78bfa"/>'; });
+  dims.forEach((d, i) => { const a = ang(i), lx = cx + (R + 36) * Math.cos(a), ly = cy + (R + 30) * Math.sin(a);
+    s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="12.5" fill="#9aa7c7">' + d.short + ' ' + d.score + '</text>'; });
+  return '<svg viewBox="0 0 400 312" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+}
+function renderReport(rep){
+  const stats = store.get(LS_STATS) || {};
+  let pSeen = 0, pCorrect = 0;
+  Object.keys(stats).forEach(k => { pSeen += stats[k].seen; pCorrect += stats[k].correct; });
+  const sorted = rep.dims.slice().sort((a, b) => b.score - a.score);
+  const top = sorted[0], low = sorted[sorted.length - 1];
+  const accPct = Math.round(rep.errors.right / rep.counts.total * 100);
+  let h = '';
+  /* --- 头部：综合得分 + IQ 估算 --- */
+  h += '<div class="rep-head">' +
+    '<div class="card score-panel"><div class="sp-label">综 合 测 验 表 现</div>' +
+    '<div class="score-big">' + rep.overall + '</div>' +
+    '<div class="score-band">本次表现：' + rep.band + '</div>' +
+    '<div class="score-sub">答对 ' + rep.errors.right + ' / ' + rep.counts.total + ' 题（准确率 ' + accPct + '%）<br>' +
+    '作答 ' + rep.counts.answered + ' 题 · 实际作答用时 ' + fmtMs(rep.durMs) + '</div></div>' +
+    '<div class="card iq-panel"><div class="sp-label">探索性 IQ 估算区间（非标准化）</div>';
+  if(rep.iq){
+    h += '<div class="iq-range">' + rep.iq.lo + '<span class="dash">—</span>' + rep.iq.hi + '</div>' +
+      '<span class="iq-tag">⚠ 非标准化估算 · 仅供参照</span>' +
+      '<p class="muted" style="margin-top:12px">该区间由综合得分经粗略线性映射得出，未经真实人群常模标准化验证，' +
+      '不确定度约 ±' + (rep.iq.hi - rep.iq.lo) / 2 + ' 分甚至更大，且受题目样本、临场状态与设备影响。' +
+      '它<b style="color:var(--tx2)">不构成</b>对智力高低的科学结论，请勿用于任何正式用途。</p>';
+  } else {
+    h += '<div class="iq-none">本次未生成 IQ 估算。<br>原因：有效作答题目不足或得分低于本工具可保守估算的范围。' +
+      '为避免误导，系统选择<b style="color:var(--tx2)">不输出</b>任何 IQ 数字——这正是本报告"宁可保守、不造数字"的原则。</div>';
+  }
+  h += '</div></div>';
+  /* --- 雷达图 + 维度 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>六大认知维度</h3><div class="radar-wrap">' +
+    '<div class="radar-box">' + radarSVG(rep.dims) + '</div><div class="dim-grid">';
+  rep.dims.forEach(d => {
+    h += '<div class="dim-card"><div class="dc-top"><span class="dc-name">' + d.name + '</span>' +
+      '<span class="dc-score">' + d.score + '</span></div>' +
+      '<div class="bar"><i data-w="' + d.score + '"></i></div>' +
+      '<div class="dc-meta">答对 ' + d.correct + '/' + d.n + ' · 平均用时 ' + (d.avgT / 1000).toFixed(1) + 's</div></div>';
+  });
+  h += '</div></div></div>';
+  /* --- 准确率分析 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>正确率分析（按难度分层）</h3>';
+  [['1','简单题'],['2','中等题'],['3','困难题']].forEach(pair => {
+    const d = rep.diffAcc[pair[0]];
+    const pct = d.n ? Math.round(d.c / d.n * 100) : 0;
+    h += '<div class="diff-row"><span class="dl">' + pair[1] + '</span>' +
+      '<div class="bar cyn"><i data-w="' + pct + '"></i></div>' +
+      '<span class="dv">' + d.c + ' / ' + d.n + '（' + pct + '%）</span></div>';
+  });
+  h += '<p class="muted" style="margin-top:10px">难度权重：简单 ×1.0、中等 ×1.5、困难 ×2.0。综合得分按加权正确率计算，难题答对的贡献更大。</p></div>';
+  /* --- 速度分析 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>反应速度分析</h3><div class="tri">' +
+    '<div class="stat-box"><div class="sb-val">' + rep.speedIdx.toFixed(2) + '</div><div class="sb-lab">速度指数（1.0 = 典型水平）</div></div>' +
+    '<div class="stat-box"><div class="sb-val">' + rep.speedBand + '</div><div class="sb-lab">整体速度档位</div></div>' +
+    '<div class="stat-box"><div class="sb-val">' + (rep.durMs / 1000 / 60).toFixed(1) + ' 分</div><div class="sb-lab">实际作答总用时</div></div></div>' +
+    '<p class="muted" style="margin-top:12px">速度指数 = 各题「典型完成用时 ÷ 实际用时」的均值（上限 2.0）。' +
+    '速度独立于准确性计分：快而准、慢而准均属正常，本报告不对速度做优劣评判。</p></div>';
+  /* --- 错误模式 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>答题表现与错误模式</h3>' +
+    '<div class="insight"><div class="ic">✓</div><div class="ib"><b>正确 ' + rep.errors.right + ' 题</b><span>其中包含各难度题目的加权贡献，详见维度面板。</span></div></div>' +
+    '<div class="insight"><div class="ic">⚡</div><div class="ib"><b>快速猜测失误 ' + rep.errors.quick + ' 题</b><span>用时显著短于典型水平且答错，提示部分题目可能未充分读题或验证规律即作答。</span></div></div>' +
+    '<div class="insight"><div class="ic">⏳</div><div class="ib"><b>长时间推敲后仍失误 ' + rep.errors.slowWrong + ' 题</b><span>投入了充足时间但规律识别失败，通常与该类题型的解法熟练度有关，针对性练习收益最高。</span></div></div>' +
+    '<div class="insight"><div class="ic">⏱</div><div class="ib"><b>超时未答 ' + rep.errors.timeout + ' 题</b><span>限时内未作任何选择，已计为错误。</span></div></div></div>';
+  /* --- 优势与薄弱 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>优势与相对薄弱维度</h3>' +
+    '<div class="insight"><div class="ic">▲</div><div class="ib"><b>相对优势：' + top.name + '（' + top.score + ' 分）</b><span>' + DIM_COMMENT[top.id].strong + '</span></div></div>' +
+    '<div class="insight"><div class="ic">▽</div><div class="ib"><b>相对薄弱：' + low.name + '（' + low.score + ' 分）</b><span>' + DIM_COMMENT[low.id].weak + '</span></div></div>' +
+    '<p class="muted" style="margin-top:10px">注意：以上为<b>本次测试样本内的相对比较</b>，维度间几分差距可能源于临场状态波动，不代表稳定的能力等级。</p></div>';
+  /* --- 综合表现特点 --- */
+  let trait = '';
+  if(rep.errors.quick >= 3 && (rep.speedBand === '很快' || rep.speedBand === '较快'))
+    trait = '你的作答节奏明显偏快，且存在多题快速猜测失误——建议养成"读完题干、确认规律、再选答案"的固定流程，用准确率换取整体表现。';
+  else if(rep.errors.slowWrong >= 4)
+    trait = '你在部分题目上投入了较长时间但仍未答对，说明这些题型的解题路径尚未建立；建议优先做"错题复盘"而非大量刷新题。';
+  else if(rep.errors.timeout >= 3)
+    trait = '存在一定数量的超时题，提示时间分配或熟练度需要调整；可在平时练习中适度限时，逐步压缩每题用时。';
+  else if(rep.speedBand === '很慢')
+    trait = '你的作答节奏偏谨慎，速度有提升空间；在保证准确率的前提下，可对没有思路的题先跳过、最后回补。';
+  else
+    trait = '你的准确率与反应速度处于较均衡的区间，作答节奏稳定，未见明显的冲动或拖延模式。';
+  if(pSeen >= QB.length) trait += '<br>此外，你已在本系统完成过多轮测试，累计作答 ' + pSeen + ' 题、总体准确率 ' +
+    Math.round(pCorrect / pSeen * 100) + '%。重复测试会因记忆效应抬高后续成绩，跨场次比较请谨慎。';
+  h += '<div class="card section"><h3><span class="tick"></span>认知特点简析</h3><p style="color:var(--tx2);font-size:13.5px;line-height:2">' + trait + '</p></div>';
+  /* --- 训练建议 --- */
+  const weakDims = sorted.slice(-2).reverse();
+  h += '<div class="card section"><h3><span class="tick"></span>后续认知训练建议</h3><ul class="suggest">' +
+    weakDims.map(d => '<li><b>' + d.name + '：</b>' + SUGGEST[d.id] + '</li>').join('') +
+    '<li><b>通用：</b>规律睡眠与每周 3 次以上中等强度有氧运动对执行功能有稳定支持作用；正念练习有助于抑制控制。</li>' +
+    '<li><b>重要：</b>若你希望获得专业的智力评估（如临床或教育用途），请咨询具有资质的心理测量师或前往医院心理科，使用经过常模标准化的正式量表。</li></ul></div>';
+  /* --- 方法学与局限 --- */
+  h += '<div class="card section"><h3><span class="tick"></span>评分方法学与局限说明</h3><div class="method">' +
+    '<p>① 维度得分 = Σ(难度权重 × 是否答对) ÷ Σ(难度权重) × 100；权重：简单 1.0 / 中等 1.5 / 困难 2.0。综合得分对全部 57 题采用同一公式。</p>' +
+    '<p>② 每题记录：作答选择、用时、是否超时、错误类型（快速猜测 / 推敲失误 / 超时）。答错不扣分，只影响加权正确率。</p>' +
+    '<p>③ 探索性 IQ 估算 = 100 + (综合得分 − 60)，截断于 [55, 140]；区间半宽 = 8 + |估算值 − 100| × 0.15。' +
+    '该映射假设普通作答者加权正确率约为 60%，为线性近似，<b style="color:var(--warn)">未经真实人群常模验证</b>。</p>' +
+    '<p>④ 局限：题目样本量有限（57 题），远少于正式量表；四选一选项存在约 25% 的猜测收益；成绩受睡眠、情绪、设备与测试环境影响；' +
+    '单次测试不构成对能力的可靠测量，本报告全部结论均为"本次样本内的相对描述"。</p>' +
+    '<p>⑤ 本报告数据仅保存在你的浏览器本地（localStorage），未上传任何信息。</p></div></div>';
+  $('#report-body').innerHTML = h;
+  setTimeout(() => { $$('#report-body .bar i').forEach(b => { b.style.width = b.dataset.w + '%'; }); }, 80);
+}
+
+/* ---------------- [9] 自检模式 ----------------
+   验证题库结构、答案数据库一致性、评分算法边界行为与选项乱序不变性。 */
+function simSession(choices, orderFn){
+  const sess = {seed:1, orders:{}, idx:0, rec:{}, startedAt:Date.now() - 3600000, finished:false};
+  QB.forEach((q, i) => {
+    sess.orders[i] = orderFn ? orderFn(i) : [0,1,2,3];
+    sess.rec[i] = {choice:choices[i], t:T_TYP[q.diff] * 700, locked:false, to:false, re:true};
+  });
+  return computeReport(sess);
+}
+function runSelfTest(){
+  const res = [];
+  const add = (name, pass, info) => res.push({name, pass, info});
+  const errs = validateBank();
+  add('题库结构 + 答案数据库交叉校验（' + QB.length + ' 题 / 6 模块）', errs.length === 0,
+    errs.length ? errs.slice(0, 3).join('；') : '全部通过：选项唯一、索引合法、解析完整、题数匹配');
+  const sim1 = simSession(QB.map(q => q.ans));
+  add('全对模拟：综合得分 = 100', sim1.overall === 100, 'overall=' + sim1.overall);
+  add('全对模拟：IQ 估算触顶 140 且区间合法', !!(sim1.iq && sim1.iq.est === 140 && sim1.iq.lo < sim1.iq.hi),
+    sim1.iq ? ('est=' + sim1.iq.est + ' [' + sim1.iq.lo + ',' + sim1.iq.hi + ']') : '未生成');
+  const sim2 = simSession(QB.map(q => (q.ans + 1) % 4));
+  add('全错模拟：综合得分 = 0', sim2.overall === 0, 'overall=' + sim2.overall);
+  add('全错模拟：拒绝输出 IQ 估算（保守原则）', sim2.iq === null, sim2.iq ? ('est=' + sim2.iq.est) : '正确拒绝');
+  const sim3 = simSession(QB.map(q => q.ans), i => shuffleSeeded([0,1,2,3], mulberry32(i * 97 + 5)));
+  add('选项乱序不变性：同一答题记录得分恒定', sim3.overall === sim1.overall,
+    '乱序后 overall=' + sim3.overall);
+  const sess4 = {seed:2, orders:{}, idx:0, rec:{}, startedAt:Date.now(), finished:false};
+  QB.forEach((q, i) => {
+    sess4.orders[i] = [0,1,2,3];
+    if(i === 0) sess4.rec[i] = {choice:null, t:L_LIMIT[q.diff] * 1000, locked:true, to:true, re:true};
+    else sess4.rec[i] = {choice:q.ans, t:5000, locked:false, to:false, re:true};
+  });
+  const rep4 = computeReport(sess4);
+  add('超时语义：超时题计为错误且计入超时统计', rep4.errors.timeout === 1 && rep4.errors.right === QB.length - 1,
+    'timeout=' + rep4.errors.timeout + ' right=' + rep4.errors.right);
+  const allDimOK = rep4.dims.every(d => d.score >= 0 && d.score <= 100) && sim1.dims.every(d => d.score <= 100);
+  add('维度得分边界 [0,100]', allDimOK, '');
+  const ids = new Set(rep4.perQ.map(p => p.id));
+  add('题目覆盖：每题恰好记录一次', ids.size === QB.length && rep4.perQ.length === QB.length, '');
+  let figErr = '';
+  QB.forEach((q, i) => {
+    if(figErr) return;
+    try{
+      if(q.fig){ const s = q.fig(); if(s.indexOf('<svg') < 0 && s.indexOf('<div') < 0) figErr = q.id + ' 图形输出异常'; }
+      q.opts.forEach((o, j) => {
+        if(o.t === undefined && o.fig === undefined){ figErr = q.id + ' 选项' + j + ' 缺少内容'; return; }
+        if(o.fig !== undefined){ const s2 = optFig(o); if(typeof s2 !== 'string' || !s2 || s2 === 'undefined') figErr = q.id + ' 选项' + j + ' 图形输出异常'; }
+      });
+      if(q.stimulus && q.stimulus.html.indexOf('stim') < 0) figErr = q.id + ' 刺激材料异常';
+    }catch(e){ figErr = q.id + ': ' + e.message; }
+  });
+  add('全部题目图形/刺激渲染冒烟测试（' + QB.length + ' 题）', !figErr, figErr || '57 题图形与记忆刺激均可正常生成');
+  const passN = res.filter(r => r.pass).length;
+  $('#st-body').innerHTML =
+    '<div class="st-info" style="margin-bottom:10px">自检 ' + passN + ' / ' + res.length + ' 项通过 · ' + fmtDate(Date.now()) + '</div>' +
+    res.map(r => '<div class="st-item"><span class="' + (r.pass ? 'st-pass' : 'st-fail') + '">' + (r.pass ? '✓' : '✗') +
+      '</span><span>' + esc(r.name) + (r.info ? ' <span class="st-info">（' + esc(r.info) + '）</span>' : '') + '</span></div>').join('') +
+    '<div class="st-info" style="margin-top:12px">说明：自检覆盖题库结构、答案一致性、评分边界与乱序不变性；' +
+    '题目内容的逻辑正确性另经人工逐题验证（见每题解析）。</div>' +
+    '<div class="cta-row" style="margin-top:14px">' +
+    '<button class="btn ghost small" id="btn-qa-report">QA · 模拟生成完整报告</button>' +
+    '<button class="btn ghost small" id="btn-qa-wm">QA · 跳转工作记忆题（检查刺激呈现）</button></div>';
+  $('#st-overlay').classList.add('show');
+  $('#btn-qa-report').addEventListener('click', qaPreviewReport);
+  $('#btn-qa-wm').addEventListener('click', qaJumpToWM);
+}
+/* QA 辅助（仅通过自检面板触发）：用真实管线生成模拟报告 / 跳转记忆题验证刺激呈现 */
+function qaPreviewReport(){
+  const rnd = mulberry32(7);
+  const sess = {seed:7, orders:{}, idx:QB.length - 1, rec:{}, startedAt:Date.now() - 1500000, finished:false};
+  QB.forEach((q, i) => {
+    sess.orders[i] = shuffleSeeded([0,1,2,3], rnd);
+    const right = rnd() < 0.68;
+    const t = Math.round(T_TYP[q.diff] * 1000 * (0.5 + rnd() * 1.4));
+    sess.rec[i] = {choice: right ? q.ans : (q.ans + 1 + Math.floor(rnd() * 3)) % 4, t, locked:false, to:false, re:true};
+  });
+  [3, 30].forEach(i => { sess.rec[i] = {choice:null, t:L_LIMIT[QB[i].diff] * 1000, locked:true, to:true, re:true}; });
+  const report = computeReport(sess);
+  const hist = store.get(LS_HIST) || [];
+  hist.unshift({id:report.ts, ts:report.ts, report});
+  while(hist.length > 20) hist.pop();
+  store.set(LS_HIST, hist);
+  S = null; stimPhase = false;
+  renderReport(report);
+  showScreen('report');
+  $('#st-overlay').classList.remove('show');
+}
+function qaJumpToWM(){
+  S = newSession(); S.idx = 40; saveS();
+  $('#st-overlay').classList.remove('show');
+  showScreen('test'); renderQuestion(false);
+}
+
+/* ---------------- [10] 启动 ---------------- */
+function init(){
+  const errs = validateBank();
+  if(errs.length){
+    console.error('[CogniMeter] 题库校验失败：', errs);
+    toast('警告：题库校验发现问题，请查看控制台');
+  } else {
+    console.info('[CogniMeter] 题库校验通过：' + QB.length + ' 题 / ' + MODULES.length + ' 模块，答案数据库一致。');
+  }
+  wireGlobal();
+  renderHome();
+  if(/[?&]selftest/.test(location.search)) setTimeout(runSelfTest, 400);
+}
+init();
+</script>
+</body>
+</html>
